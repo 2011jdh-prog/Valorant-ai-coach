@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>VALORANT AI COACH</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #050509;
+      --bg-alt: #0b0b12;
+      --card: #10101b;
+      --accent: #ff4655; /* Valorant red */
+      --accent-alt: #22d3ee; /* cyan */
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #1f2933;
+      --danger: #f97373;
+      --success: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #111827 0, #020617 55%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Layout */
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(18px);
+      background: rgba(3, 7, 18, 0.92);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .nav {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+    }
+
+    .logo-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: conic-gradient(from 160deg, #ff4655, #22d3ee, #f97316, #ff4655);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      color: #020617;
+      font-weight: 800;
+    }
+
+    nav ul {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    nav li {
+      list-style: none;
+    }
+
+    nav a {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      padding: 0.4rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: all 0.18s ease-out;
+    }
+
+    nav a:hover,
+    nav a.active {
+      color: #f9fafb;
+      border-color: rgba(248, 250, 252, 0.24);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--muted);
+      padding: 0.3rem 0.6rem;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 3rem;
+    }
+
+    section {
+      padding: 3.5rem 0 2.5rem;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.9);
+    }
+
+    section:last-of-type {
+      border-bottom: none;
+      padding-bottom: 1rem;
+    }
+
+    .section-header {
+      margin-bottom: 1.5rem;
+    }
+
+    .section-kicker {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--accent-alt);
+      margin-bottom: 0.35rem;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .section-subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      max-width: 36rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 1.75rem;
+      align-items: flex-start;
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, #111827 0, #020617 65%);
+      border-radius: 1.05rem;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      padding: 1rem 1.1rem;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.8);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle at top, rgba(34, 211, 238, 0.12), transparent 55%);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .card-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .pill {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 0.25rem 0.65rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-bottom: 0.6rem;
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--success);
+      box-shadow: 0 0 15px rgba(74, 222, 128, 0.9);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .badge {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      font-size: 0.72rem;
+      padding: 0.2rem 0.55rem;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    .hero-title {
+      font-size: clamp(1.8rem, 3vw, 2.4rem);
+      margin-bottom: 0.4rem;
+    }
+
+    .hero-title span {
+      color: var(--accent);
+    }
+
+    .hero-subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      max-width: 30rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 0.85rem;
+    }
+
+    button,
+    .btn {
+      border: none;
+      cursor: pointer;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      padding: 0.55rem 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      transition: transform 0.12s ease-out, box-shadow 0.12s ease-out, background 0.16s ease-out, border 0.16s ease-out;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #f97316);
+      color: #f9fafb;
+      box-shadow: 0 12px 32px rgba(248, 113, 113, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 40px rgba(248, 113, 113, 0.55);
+    }
+
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(15, 23, 42, 1);
+    }
+
+    .hero-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* Video / screen preview */
+
+    .video-frame {
+      position: relative;
+      border-radius: 0.9rem;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: radial-gradient(circle at top left, #111827, #020617 65%);
+      padding: 0.6rem;
+      margin-top: 0.4rem;
+    }
+
+    .video-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.4rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      border-radius: 999px;
+      padding: 0.15rem 0.55rem;
+      font-size: 0.7rem;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .status-dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--danger);
+      box-shadow: 0 0 10px rgba(248, 113, 113, 0.9);
+    }
+
+    video {
+      width: 100%;
+      border-radius: 0.55rem;
+      background: #020617;
+      max-height: 280px;
+    }
+
+    /* Forms */
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.45rem 0.55rem;
+      border-radius: 0.55rem;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      font-size: 0.85rem;
+      outline: none;
+      transition: border 0.12s ease-out, box-shadow 0.12s ease-out, background 0.12s ease-out;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent-alt);
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.5);
+      background: rgba(15, 23, 42, 1);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.7rem;
+    }
+
+    .field {
+      margin-bottom: 0.6rem;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    .small {
+      font-size: 0.76rem;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(148, 163, 184, 0.4), transparent);
+      margin: 0.75rem 0;
+    }
+
+    .list-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 0.6rem;
+      font-size: 0.8rem;
+    }
+
+    .metric-card {
+      border-radius: 0.75rem;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.95);
+      padding: 0.6rem 0.7rem;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .metric-value {
+      font-weight: 600;
+    }
+
+    .progress-bar {
+      margin-top: 0.3rem;
+      height: 4px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(31, 41, 55, 0.9);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-alt), #22c55e);
+      width: 0%;
+      transition: width 0.25s ease-out;
+    }
+
+    .tag {
+      border-radius: 999px;
+      padding: 0.2rem 0.5rem;
+      font-size: 0.72rem;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      color: var(--muted);
+    }
+
+    .analysis-block {
+      font-size: 0.82rem;
+      color: var(--muted);
+      white-space: pre-wrap;
+    }
+
+    .scroll-panel {
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 0.3rem;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.9) transparent;
+    }
+
+    .scroll-panel::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .scroll-panel::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.9);
+      border-radius: 999px;
+    }
+
+    footer {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.4rem 1rem 2rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+      border-top: 1px solid rgba(15, 23, 42, 0.9);
+    }
+
+    /* Mobile */
+
+    @media (max-width: 840px) {
+      .grid-2 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 720px) {
+      nav {
+        display: none;
+      }
+      nav.open {
+        display: block;
+        padding-top: 0.4rem;
+      }
+      nav ul {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .menu-toggle {
+        display: inline-flex;
+      }
+      .nav {
+        flex-wrap: wrap;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="logo">
+        <div class="logo-badge">VA</div>
+        <div>VALORANT AI COACH</div>
+      </div>
+      <button class="menu-toggle" id="menuToggle">Menu</button>
+      <nav id="mainNav">
+        <ul>
+          <li><a href="#home" class="nav-link active">Home</a></li>
+          <li><a href="#live-coaching" class="nav-link">Live Coaching</a></li>
+          <li><a href="#upload-clip" class="nav-link">Upload Clip</a></li>
+          <li><a href="#record-game" class="nav-link">Record a Full Game</a></li>
+          <li><a href="#game-review" class="nav-link">Game Review</a></li>
+          <li><a href="#training-plan" class="nav-link">Training Plan</a></li>
+          <li><a href="#progress" class="nav-link">Progress</a></li>
+          <li><a href="#contact" class="nav-link">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME / HERO -->
+    <section id="home">
+      <div class="grid-2">
+        <div>
+          <div class="pill">
+            <span class="pill-dot"></span>
+            Real-Time VALORANT Coaching • AI-Powered
+          </div>
+          <h1 class="hero-title">
+            Tactical <span>clarity</span> for every round you play.
+          </h1>
+          <p class="hero-subtitle">
+            VALORANT AI COACH watches your screen, records your games, breaks down mistakes, and builds a
+            structured training path — just like a professional analyst.
+          </p>
+          <div class="hero-actions">
+            <button class="btn-primary" data-scroll="#live-coaching">
+              Start Live Coaching
+            </button>
+            <button class="btn-ghost" data-scroll="#record-game">
+              Record a Full Game
+            </button>
+          </div>
+          <div class="hero-meta">
+            Live feedback • End-of-game reviews • Clip breakdowns • Long-term progress tracking
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-inner">
+            <div class="video-frame">
+              <div class="video-header">
+                <span class="small muted">Live Tactical Overlay</span>
+                <span class="status-pill">
+                  <span class="status-dot-live"></span>
+                  <span id="heroStatusText">Idle</span>
+                </span>
+              </div>
+              <div class="badge-row">
+                <span class="badge">Crosshair Placement</span>
+                <span class="badge">Rotations</span>
+                <span class="badge">Utility</span>
+                <span class="badge">Economy</span>
+              </div>
+              <div class="divider"></div>
+              <div class="scroll-panel analysis-block small" id="heroSuggestionPanel">
+                • Pre-round: decide your first fight or info play.<br>
+                • Anchor your crosshair at head height before peeking.<br>
+                • Glance at minimap every 3–4 seconds to track information.<br>
+                • Plan utility before contact instead of reacting late.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE COACHING -->
+    <section id="live-coaching">
+      <div class="section-header">
+        <div class="section-kicker">Live Coaching Mode</div>
+        <h2 class="section-title">Low-latency screen viewing with round-by-round guidance.</h2>
+        <p class="section-subtitle">
+          Share your screen directly to the AI and receive continuous feedback on crosshair placement, map
+          movement, rotations, tempo control, and more. No waiting for a VOD — coaching runs while you play.
+        </p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-inner">
+            <div class="pill">
+              <span class="pill-dot"></span>
+              Live Screen Share
+            </div>
+            <p class="small muted" style="margin-bottom:0.6rem;">
+              Start a secure screen capture. Your gameplay feed is processed locally in this demo, and in a
+              full deployment it is streamed via WebRTC to the VALORANT AI model for analysis.
+            </p>
+            <div class="hero-actions" style="margin-bottom:0.5rem;">
+              <button class="btn-primary" id="startLiveBtn">
+                Start Live Coaching
+              </button>
+              <button class="btn-ghost" id="stopLiveBtn" disabled>
+                Stop
+              </button>
+            </div>
+            <div class="small muted" id="liveStatusText">
+              Status: Not streaming.
+            </div>
+            <div class="video-frame" style="margin-top:0.7rem;">
+              <div class="video-header">
+                <span class="small muted">Your Screen Preview</span>
+                <span class="status-pill">
+                  <span class="status-dot-live" style="opacity:0.3;"></span>
+                  <span id="liveIndicatorText">Offline</span>
+                </span>
+              </div>
+              <video id="livePreview" autoplay muted playsinline></video>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-inner">
+            <div class="pill">
+              AI Tactical Overlay
+            </div>
+            <p class="small muted" style="margin-bottom:0.5rem;">
+              While your screen is shared, the AI surfaces real-time cues for:
+            </p>
+            <ul class="small muted" style="margin-left:1.1rem;margin-bottom:0.7rem;">
+              <li>Predicted enemy rotations and patterns</li>
+              <li>Utility timing and combo suggestions</li>
+              <li>Positioning adjustments and off-angles</li>
+              <li>Tempo calls: stall, contact, explode, or save</li>
+            </ul>
+            <div class="divider"></div>
+            <div class="small muted" style="margin-bottom:0.25rem;">Live Coaching Stream:</div>
+            <div class="scroll-panel analysis-block small" id="liveCoachingFeed">
+              Live suggestions will rotate here during an active stream, simulating round-by-round AI feedback.
+              In a production system, this panel would be driven by model outputs connected over WebSocket.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- UPLOAD CLIP -->
+    <section id="upload-clip">
+      <div class="section-header">
+        <div class="section-kicker">Clip Upload</div>
+        <h2 class="section-title">Upload VODs or clips for surgical breakdowns.</h2>
+        <p class="section-subtitle">
+          Send full matches, eco rounds, clutch attempts, or problem situations. The AI timestamps mistakes,
+          proposes alternative plays, and assigns targeted training tasks.
+        </p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-inner">
+            <div class="pill">Upload Video</div>
+            <div class="field">
+              <label for="clipFile">Local file (MP4 / MKV / WebM)</label>
+              <input type="file" id="clipFile" accept="video/mp4,video/webm,video/x-matroska" />
+              <p class="hint">The video stays in your browser in this demo.</p>
+            </div>
+            <div class="field">
+              <label for="clipUrl">Twitch or YouTube link (optional)</label>
+              <input type="url" id="clipUrl" placeholder="https://..." />
+              <p class="hint">In a full deployment, the backend fetches and trims these VODs for analysis.</p>
+            </div>
+            <button class="btn-primary" id="analyzeClipBtn">
+              Analyze Clip
+            </button>
+            <div class="small muted" id="clipStatus" style="margin-top:0.4rem;">
+              Waiting for clip or link.
+            </div>
+            <div class="video-frame" style="margin-top:0.75rem;">
+              <div class="video-header">
+                <span class="small muted">Clip Preview</span>
+                <span class="tag">Optional</span>
+              </div>
+              <video id="clipPreview" controls playsinline></video>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-inner">
+            <div class="pill">AI Clip Breakdown</div>
+            <div class="scroll-panel analysis-block small" id="clipAnalysis">
+              1. Upload a clip or VOD and select <strong>Analyze Clip</strong>.<br><br>
+              2. The AI model identifies decision-making errors, spacing issues, timing mistakes, and utility
+              misuse.<br><br>
+              3. For each timestamped event, it proposes:<br>
+              • A better alternative play<br>
+              • Communication calls you could have made<br>
+              • Micro or macro drills to fix the underlying habit
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECORD FULL GAME -->
+    <section id="record-game">
+      <div class="section-header">
+        <div class="section-kicker">Full Game Recording</div>
+        <h2 class="section-title">Record an entire match and receive a structured end-of-game review.</h2>
+        <p class="section-subtitle">
+          Capture your full VALORANT session, send it to the AI, and receive a coach-style review: round by
+          round, mistake by mistake, with suggested drills for each weakness.
+        </p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-inner">
+            <div class="pill">
+              <span class="pill-dot"></span>
+              Screen Recording
+            </div>
+            <p class="small muted" style="margin-bottom:0.5rem;">
+              Start a full-screen capture before your ranked game. Once you stop, the recording is processed by
+              the analysis engine and a complete match report is generated.
+            </p>
+            <div class="hero-actions" style="margin-bottom:0.5rem;">
+              <button class="btn-primary" id="startRecordBtn">
+                Start Recording
+              </button>
+              <button class="btn-ghost" id="stopRecordBtn" disabled>
+                Stop Recording
+              </button>
+            </div>
+            <div class="small muted" id="recordStatusText">
+              Status: Not recording.
+            </div>
+            <div class="divider"></div>
+            <div class="small muted">Last Recording:</div>
+            <div class="small muted" id="recordSummary">
+              No recording yet.
+            </div>
+            <div class="small muted" style="margin-top:0.4rem;">
+              When a recording finishes, a link to download your VOD will appear, and a new Game Review session
+              will be created automatically.
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-inner">
+            <div class="pill">Automatic End-of-Game Review</div>
+            <div class="scroll-panel analysis-block small" id="recordAnalysis">
+              Once your match ends, the AI generates a review containing:<br><br>
+              • General performance summary<br>
+              • Key mistakes with timestamps and auto-extracted clips<br>
+              • Agent-specific notes (role, utility, ult usage)<br>
+              • Map-specific strategies and alternative setups<br>
+              • Aim, movement, decision-making, and economy critique<br>
+              • Concrete drills and routines to fix each weakness<br>
+              • Downloadable report and highlight reel blueprint<br><br>
+              Finish a recording to populate this panel with a complete sample review.
+            </div>
+            <button class="btn-ghost" style="margin-top:0.6rem;" data-scroll="#game-review">
+              View Session Summary
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME REVIEW / SESSION SUMMARY -->
+    <section id="game-review">
+      <div class="section-header">
+        <div class="section-kicker">Session Summary</div>
+        <h2 class="section-title">Full match reports that read like a pro analyst’s notes.</h2>
+        <p class="section-subtitle">
+          Every recorded game or analyzed clip can generate a structured Session Summary. Use it as a checklist
+          for your next matches and as a log for long-term improvement.
+        </p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-inner">
+            <div class="pill">Session Summary</div>
+            <div class="scroll-panel analysis-block small" id="sessionSummary">
+              Session summaries from your latest recording or clip analyses will appear here. They mirror how
+              professional coaches talk through a match:<br><br>
+              • Performance overview<br>
+              • Round-by-round callouts<br>
+              • Thematic issues (e.g., over-rotating, solo peeking, late utility)<br>
+              • Map + agent-specific recommendations<br>
+              • Concrete action items for the next week of practice
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-inner">
+            <div class="pill">Review Focus</div>
+            <div class="field">
+              <label for="reviewFocus">Primary focus for next review</label>
+              <select id="reviewFocus">
+                <option value="aim">Aim & Mechanics</option>
+                <option value="macro">Macro & Rotations</option>
+                <option value="utility">Utility & Setups</option>
+                <option value="entry">Entry Pathing & Duels</option>
+                <option value="support">Supportive Play & Trading</option>
+              </select>
+              <p class="hint">This preference can be sent to the model as a control signal in future reviews.</p>
+            </div>
+            <div class="field">
+              <label for="reviewNotes">Optional notes to the AI</label>
+              <textarea id="reviewNotes" placeholder="E.g., I keep losing opening duels on defense, focus on that."></textarea>
+            </div>
+            <button class="btn-primary" id="updateReviewPrefsBtn">
+              Save Review Preference
+            </button>
+            <p class="small muted" id="reviewPrefStatus" style="margin-top:0.4rem;">
+              Preference is stored in your browser for this demo.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRAINING PLAN -->
+    <section id="training-plan">
+      <div class="section-header">
+        <div class="section-kicker">Training Plans</div>
+        <h2 class="section-title">Daily and weekly routines built from your own data.</h2>
+        <p class="section-subtitle">
+          The AI converts session summaries into actionable training schedules — aim routines, utility practice,
+          VOD habits, and benchmarks tied to your rank and role.
+        </p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-inner">
+            <div class="pill">Generate Personal Plan</div>
+            <div class="field-row">
+              <div class="field">
+                <label for="currentRank">Current rank (self-estimate)</label>
+                <select id="currentRank">
+                  <option value="iron">Iron / Bronze</option>
+                  <option value="silver">Silver / Gold</option>
+                  <option value="plat">Platinum / Diamond</option>
+                  <option value="asc">Ascendant / Immortal</option>
+                  <option value="radiant">Immortal+ / Radiant</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="role">Primary role</label>
+                <select id="role">
+                  <option value="duelist">Duelist</option>
+                  <option value="controller">Controller</option>
+                  <option value="initiator">Initiator</option>
+                  <option value="sentinel">Sentinel</option>
+                  <option value="flex">Flex</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="hoursPerDay">Practice time per day (hours)</label>
+              <input type="number" min="0.5" step="0.5" id="hoursPerDay" value="1.5" />
+            </div>
+            <button class="btn-primary" id="generatePlanBtn">
+              Generate Training Plan
+            </button>
+            <p class="hint">The plan is generated instantly based on simple rules in this demo.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-inner">
+            <div class="pill">Plan Output</div>
+            <div class="scroll-panel analysis-block small" id="trainingPlanOutput">
+              Use the generator to build a structured routine. The full system would pull directly from your
+              match history, recurring mistakes, and progress dashboard to update this plan weekly.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROGRESS DASHBOARD -->
+    <section id="progress">
+      <div class="section-header">
+        <div class="section-kicker">Progress Dashboard</div>
+        <h2 class="section-title">Track how your decisions and mechanics evolve over time.</h2>
+        <p class="section-subtitle">
+          VALORANT AI COACH logs the metrics that actually matter: first-kill rate, deaths, trade percentage,
+          crosshair placement quality, movement efficiency, utility usage, and more.
+        </p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-inner">
+            <div class="pill">Log Match Snapshot</div>
+            <div class="field-row">
+              <div class="field">
+                <label for="firstKillRate">First-kill rate (%)</label>
+                <input type="number" id="firstKillRate" min="0" max="100" step="1" />
+              </div>
+              <div class="field">
+                <label for="firstDeathRate">First-death rate (%)</label>
+                <input type="number" id="firstDeathRate" min="0" max="100" step="1" />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="utilEff">Utility efficiency (%)</label>
+                <input type="number" id="utilEff" min="0" max="100" step="1" />
+              </div>
+              <div class="field">
+                <label for="tradePart">Trade participation (%)</label>
+                <input type="number" id="tradePart" min="0" max="100" step="1" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="economyScore">Economy decision correctness (%)</label>
+              <input type="number" id="economyScore" min="0" max="100" step="1" />
+            </div>
+            <button class="btn-primary" id="addMatchBtn">
+              Add Match
+            </button>
+            <button class="btn-ghost" id="resetProgressBtn" style="margin-top:0.4rem;">
+              Reset Progress
+            </button>
+            <p class="hint">
+              All values are stored in your browser only. In a full system, this would sync to your account.
+            </p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-inner">
+            <div class="pill">Current Metrics</div>
+            <div class="metric-grid" id="metricGrid">
+              <div class="metric-card">
+                <div class="metric-label">Matches logged</div>
+                <div class="metric-value" id="matchesLogged">0</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Avg first-kill rate</div>
+                <div class="metric-value" id="avgFK">–</div>
+                <div class="progress-bar"><div class="progress-fill" id="avgFKBar"></div></div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Avg first-death rate</div>
+                <div class="metric-value" id="avgFD">–</div>
+                <div class="progress-bar"><div class="progress-fill" id="avgFDBar"></div></div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Avg utility efficiency</div>
+                <div class="metric-value" id="avgUtil">–</div>
+                <div class="progress-bar"><div class="progress-fill" id="avgUtilBar"></div></div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Avg trade participation</div>
+                <div class="metric-value" id="avgTrade">–</div>
+                <div class="progress-bar"><div class="progress-fill" id="avgTradeBar"></div></div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Avg economy correctness</div>
+                <div class="metric-value" id="avgEco">–</div>
+                <div class="progress-bar"><div class="progress-fill" id="avgEcoBar"></div></div>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <p class="small muted">
+              In a full deployment, this dashboard would add:<br>
+              • Death and utility heatmaps per map<br>
+              • Aim consistency charts and spray control scores<br>
+              • Longitudinal rank and performance timelines
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact">
+      <div class="section-header">
+        <div class="section-kicker">Contact</div>
+        <h2 class="section-title">Configure or extend VALORANT AI COACH for your own stack.</h2>
+        <p class="section-subtitle">
+          Use this form to note configuration ideas, deployment notes, or integration plans. In a production
+          environment, this would send to your preferred backend or toolchain.
+        </p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-inner">
+            <div class="pill">Configuration Notes</div>
+            <div class="field-row">
+              <div class="field">
+                <label for="contactName">Name</label>
+                <input type="text" id="contactName" />
+              </div>
+              <div class="field">
+                <label for="contactEmail">Email (optional)</label>
+                <input type="email" id="contactEmail" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="contactMsg">Message</label>
+              <textarea id="contactMsg" placeholder="Describe the environment where you plan to deploy VALORANT AI COACH."></textarea>
+            </div>
+            <button class="btn-primary" id="contactBtn">
+              Save Message Locally
+            </button>
+            <p class="small muted" id="contactStatus" style="margin-top:0.4rem;">
+              Messages in this demo are saved only in your browser’s localStorage.
+            </p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-inner">
+            <div class="pill">Backend & Model Blueprint</div>
+            <div class="scroll-panel analysis-block small">
+              <strong>Suggested backend architecture</strong><br>
+              • Frontend: this SPA (screen capture, recording, UI).<br>
+              • Inference gateway: Node/Go/Python service handling:<br>
+              &nbsp;&nbsp;– WebRTC ingestion for live coaching.<br>
+              &nbsp;&nbsp;– Chunked upload endpoints for full VODs.<br>
+              &nbsp;&nbsp;– Clip analysis endpoints (file + URL).<br>
+              • Processing workers:<br>
+              &nbsp;&nbsp;– Video segmentation and timestamp extraction.<br>
+              &nbsp;&nbsp;– Game event detection (kills, plants, ults).<br>
+              &nbsp;&nbsp;– Model-serving layer with VALORANT-specialized prompts.<br>
+              • Storage:<br>
+              &nbsp;&nbsp;– Object storage for VODs / clips.<br>
+              &nbsp;&nbsp;– Time-series DB for metrics and progress.<br><br>
+              <strong>Example model prompt template</strong><br>
+              “You are a professional VALORANT coach. Analyze this match for player POV, agent = {AGENT},
+              map = {MAP}, rank estimate = {RANK}. Focus on: {FOCUS}. For each key timestamp, provide:<br>
+              1. What happened.<br>
+              2. Why it was suboptimal or strong.<br>
+              3. The correct alternative decision.<br>
+              4. A specific drill or habit to practice.”<br><br>
+              “Given the last 10 matches, summarise consistent weaknesses, strengths, and a 7-day training plan
+              for this player. Prioritise changes that will create the largest win-rate increase.”
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    VALORANT AI COACH — an AI-driven practice environment for intentional, data-driven improvement. This demo
+    runs entirely in your browser and uses simulated analysis logic. Integrate it with your own backend and
+    VALORANT-specialised models for production use.
+  </footer>
+
+  <script>
+    // -------- GLOBAL STATE --------
+    let liveStream = null;
+    let liveSuggestionInterval = null;
+
+    let recordStream = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let lastSessionSummary = "";
+    const PROGRESS_KEY = "valorant_ai_coach_progress_v1";
+    const REVIEW_PREF_KEY = "valorant_ai_coach_review_pref_v1";
+    const CONTACT_KEY = "valorant_ai_coach_contact_v1";
+
+    // -------- NAVIGATION / SMOOTH SCROLL --------
+    document.querySelectorAll("[data-scroll]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-scroll");
+        const el = document.querySelector(target);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
+    const navLinks = document.querySelectorAll(".nav-link");
+    navLinks.forEach(link => {
+      link.addEventListener("click", e => {
+        e.preventDefault();
+        const targetId = link.getAttribute("href");
+        const target = document.querySelector(targetId);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
+    // Highlight active nav link on scroll
+    const sections = [...document.querySelectorAll("section")];
+    window.addEventListener("scroll", () => {
+      const scrollPos = window.scrollY || window.pageYOffset;
+      let currentId = "home";
+      sections.forEach(sec => {
+        if (scrollPos >= sec.offsetTop - 120) currentId = sec.id;
+      });
+      navLinks.forEach(l => {
+        l.classList.toggle("active", l.getAttribute("href") === "#" + currentId);
+      });
+    });
+
+    // Mobile nav toggle
+    const menuToggle = document.getElementById("menuToggle");
+    const mainNav = document.getElementById("mainNav");
+    menuToggle.addEventListener("click", () => {
+      mainNav.classList.toggle("open");
+    });
+
+    // -------- LIVE COACHING (SCREEN SHARE) --------
+    const startLiveBtn = document.getElementById("startLiveBtn");
+    const stopLiveBtn = document.getElementById("stopLiveBtn");
+    const livePreview = document.getElementById("livePreview");
+    const liveStatusText = document.getElementById("liveStatusText");
+    const liveIndicatorText = document.getElementById("liveIndicatorText");
+    const liveCoachingFeed = document.getElementById("liveCoachingFeed");
+    const heroStatusText = document.getElementById("heroStatusText");
+    const heroSuggestionPanel = document.getElementById("heroSuggestionPanel");
+
+    const liveSuggestions = [
+      "Crosshair: pre-aim common head-height angles before you swing.",
+      "Tempo: slow down after getting a pick; force the enemy to react.",
+      "Utility: pair your entry with a flash or recon instead of dry peeking.",
+      "Rotations: avoid over-rotating; hold space unless you have solid info.",
+      "Trading: play close enough to teammates that every duel can be traded.",
+      "Minimap: glance after every piece of information — sound, ult, utility.",
+      "Economy: track enemy buys; expect rifles after a full save.",
+      "Positioning: avoid standing in open spaces with no cover options.",
+      "Post-plant: play for lineups or crossfires, not solo hero swings.",
+      "Communication: turn your decisions into short, clear verbal plans."
+    ];
+
+    function startLiveSuggestions() {
+      if (liveSuggestionInterval) return;
+      let index = 0;
+      liveCoachingFeed.textContent = "";
+      liveSuggestionInterval = setInterval(() => {
+        const next = "• " + liveSuggestions[index % liveSuggestions.length];
+        liveCoachingFeed.textContent = next + "\n" + liveCoachingFeed.textContent;
+        heroSuggestionPanel.textContent = next + "\n" + heroSuggestionPanel.textContent;
+        index++;
+      }, 4500);
+    }
+
+    function stopLiveSuggestions() {
+      if (liveSuggestionInterval) {
+        clearInterval(liveSuggestionInterval);
+        liveSuggestionInterval = null;
+      }
+    }
+
+    startLiveBtn.addEventListener("click", async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        alert("Screen sharing is not supported in this browser.");
+        return;
+      }
+      try {
+        liveStream = await navigator.mediaDevices.getDisplayMedia({
+          video: { frameRate: 30 },
+          audio: false
+        });
+        livePreview.srcObject = liveStream;
+        startLiveBtn.disabled = true;
+        stopLiveBtn.disabled = false;
+        liveStatusText.textContent = "Status: Streaming. The AI can now observe your gameplay.";
+        liveIndicatorText.textContent = "Live";
+        document.querySelectorAll(".status-dot-live").forEach(dot => {
+          dot.style.opacity = "1";
+        });
+        heroStatusText.textContent = "Live Coaching Active";
+        startLiveSuggestions();
+
+        liveStream.getVideoTracks()[0].addEventListener("ended", () => {
+          stopLiveCoaching();
+        });
+      } catch (err) {
+        console.error(err);
+        liveStatusText.textContent = "Status: Screen sharing was cancelled or failed.";
+      }
+    });
+
+    function stopLiveCoaching() {
+      if (liveStream) {
+        liveStream.getTracks().forEach(t => t.stop());
+        liveStream = null;
+      }
+      livePreview.srcObject = null;
+      startLiveBtn.disabled = false;
+      stopLiveBtn.disabled = true;
+      liveStatusText.textContent = "Status: Not streaming.";
+      liveIndicatorText.textContent = "Offline";
+      document.querySelectorAll(".status-dot-live").forEach(dot => {
+        dot.style.opacity = "0.3";
+      });
+      heroStatusText.textContent = "Idle";
+      stopLiveSuggestions();
+    }
+
+    stopLiveBtn.addEventListener("click", () => {
+      stopLiveCoaching();
+    });
+
+    // -------- CLIP UPLOAD & ANALYSIS --------
+    const clipFileInput = document.getElementById("clipFile");
+    const clipUrlInput = document.getElementById("clipUrl");
+    const analyzeClipBtn = document.getElementById("analyzeClipBtn");
+    const clipStatus = document.getElementById("clipStatus");
+    const clipPreview = document.getElementById("clipPreview");
+    const clipAnalysis = document.getElementById("clipAnalysis");
+
+    analyzeClipBtn.addEventListener("click", () => {
+      const file = clipFileInput.files[0];
+      const url = clipUrlInput.value.trim();
+
+      if (!file && !url) {
+        clipStatus.textContent = "Please select a file or paste a VOD link to analyze.";
+        return;
+      }
+
+      if (file) {
+        const blobUrl = URL.createObjectURL(file);
+        clipPreview.src = blobUrl;
+        clipStatus.textContent = "Analyzing local clip with simulated AI model...";
+        generateClipAnalysis({ source: "file", name: file.name });
+      } else if (url) {
+        clipPreview.removeAttribute("src");
+        clipPreview.load();
+        clipStatus.textContent = "Analyzing external VOD link with simulated AI model...";
+        generateClipAnalysis({ source: "url", url });
+      }
+    });
+
+    function generateClipAnalysis(info) {
+      const now = new Date();
+      const header = `[Clip Analysis • ${now.toLocaleString()}]\n`;
+      const origin = info.source === "file"
+        ? `Source: Local file — ${info.name}`
+        : `Source: External VOD — ${info.url}`;
+      const analysis = `
+${header}${origin}
+
+1. General Observations
+- Your crosshair is often ready for contact, but there are moments where it drops while rotating.
+- You tend to commit to duels even after losing the advantage (HP or position).
+- Utility is sometimes used reactively instead of to create space before fights.
+
+2. Timestamped Mistakes (Example)
+- 00:18 — You re-peek mid after using utility with no trade setup. Safer line would be a one-and-done angle with a teammate ready to swing.
+- 00:42 — Spike tap is not followed by a swing with a teammate; this makes your fake less threatening.
+- 01:06 — You dry clear an angle that your initiator could have scanned. Call for information tools first.
+
+3. Strategic Improvements
+- Play closer to cover when fighting Operators, and use shoulder peeks to bait shots.
+- Decide on a win condition each round (space, ult, pick, or time) and check if your actions match that plan.
+- Tighten spacing with teammates so trades are guaranteed when you take first contact.
+
+4. Recommended Training Tasks
+- Custom game: practice clearing common angles on this map while keeping crosshair at head height 100% of the time.
+- Deathmatch: 10 minutes focusing only on wide-swinging with pre-aim at expected enemy heads.
+- VOD habit: after each ranked game, pick 3 rounds where you died first and label why (greed, timing, utility, positioning).
+
+5. Next Review Target
+- Focus upcoming analyses on early round decision-making and mid-round rotations, since most mistakes in this clip happened before the last 20 seconds of the round.
+`;
+      clipAnalysis.textContent = analysis.trim();
+      lastSessionSummary = analysis.trim();
+      document.getElementById("sessionSummary").textContent = lastSessionSummary;
+    }
+
+    // -------- FULL GAME RECORDING & ANALYSIS --------
+    const startRecordBtn = document.getElementById("startRecordBtn");
+    const stopRecordBtn = document.getElementById("stopRecordBtn");
+    const recordStatusText = document.getElementById("recordStatusText");
+    const recordSummary = document.getElementById("recordSummary");
+    const recordAnalysis = document.getElementById("recordAnalysis");
+
+    startRecordBtn.addEventListener("click", async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        alert("Screen recording is not supported in this browser.");
+        return;
+      }
+      try {
+        recordStream = await navigator.mediaDevices.getDisplayMedia({
+          video: { frameRate: 30 },
+          audio: false
+        });
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(recordStream, { mimeType: "video/webm;codecs=vp9" });
+
+        mediaRecorder.ondataavailable = event => {
+          if (event.data.size > 0) recordedChunks.push(event.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          recordStream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(recordedChunks, { type: "video/webm" });
+          const url = URL.createObjectURL(blob);
+          const sizeMB = (blob.size / (1024 * 1024)).toFixed(1);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "valorant-session.webm";
+          link.textContent = "Download recorded session (" + sizeMB + " MB)";
+          link.style.textDecoration = "underline";
+          link.style.cursor = "pointer";
+
+          recordSummary.innerHTML = "";
+          recordSummary.appendChild(link);
+
+          recordStatusText.textContent =
+            "Status: Recording finished. Simulating end-of-game analysis…";
+
+          // Simulated AI analysis:
+          generateEndOfGameReview(blob);
+        };
+
+        mediaRecorder.start();
+        recordStatusText.textContent =
+          "Status: Recording in progress. Play your ranked game, then stop when done.";
+        startRecordBtn.disabled = true;
+        stopRecordBtn.disabled = false;
+
+        recordStream.getVideoTracks()[0].addEventListener("ended", () => {
+          if (mediaRecorder && mediaRecorder.state === "recording") {
+            mediaRecorder.stop();
+            startRecordBtn.disabled = false;
+            stopRecordBtn.disabled = true;
+          }
+        });
+      } catch (err) {
+        console.error(err);
+        recordStatusText.textContent =
+          "Status: Screen recording was cancelled or failed.";
+      }
+    });
+
+    stopRecordBtn.addEventListener("click", () => {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+        startRecordBtn.disabled = false;
+        stopRecordBtn.disabled = true;
+      }
+    });
+
+    function generateEndOfGameReview(blob) {
+      const approxMinutes = Math.max(1, Math.round(blob.size / (1024 * 1024 * 5))); // crude estimate
+      const now = new Date();
+      const review = `
+[Full Game Review • ${now.toLocaleString()}]
+
+1. General Performance Summary
+- Approximate match length: ~${approxMinutes} rounds / segments (estimation based on file size).
+- You show consistent impact in early rounds but occasionally lose value in mid-round rotations.
+- When playing advantage (5v4, spike down, or site control), you sometimes overpeek instead of forcing the enemy to make the next move.
+
+2. Key Mistakes (Timestamp Examples)
+- Early Game (0:00–4:00): Over-rotations on defense. You abandon site control on the first sound cue, giving attackers free space. Instead, hold your ground until confirmed presence or teammate calls.
+- Mid Game (4:00–10:00): Opening duels taken without utility or trading structure. On several rounds you swing alone into multiple angles.
+- Late Game (10:00+): Post-plant positions expose you to multiple lines at once. You frequently stand in open areas instead of playing off-cover and util.
+
+3. Agent-Specific Feedback
+- Pre-round: decide your role each round (space-taker, anchor, info, or trade) and align your utility with that role.
+- Ult usage: there are rounds where you hold ult too long. Convert ults into round wins rather than saving them for “perfect” scenarios.
+- Utility sequencing: consider how your abilities chain with allies; e.g., initiate with info, then smokes or stuns, then your entry.
+
+4. Map-Specific Advice
+- Attack: default more in early rounds to understand defender patterns before committing to fast hits.
+- Defense: establish early round protocols — who contests space, who falls back, and where you will fight for retake.
+- Mid control: several rounds are lost because mid is given for free. Either concede fully and play retake, or contest mid with paired utility.
+
+5. Aim, Movement, and Decision-Making
+- Aim: crosshair placement is generally solid in holds, but it drops during rotations and while clearing off-angles.
+- Movement: there are frequent wide swings that overexpose you. Mix in shoulder peeks, jiggles, and off-angle holds.
+- Decision-making: in man-advantage scenarios, your team takes unnecessary duels instead of forcing the spike tap or waiting for information.
+
+6. Economy Review
+- A few inconsistent buys (e.g., light armor + rifle on hard eco rounds) create awkward team economies.
+- Try to align buys with the team: full buy / half buy / full save. Communicate when you are planning a low-investment round.
+
+7. Concrete Improvement Methods
+- Create a “ruleset” for yourself:
+  • Never re-peek the same angle alone after being tagged.
+  • In 5v4 advantage, avoid peeking untradeable fights.
+  • In post-plant, always ask: “Where can I play that forces them to expose themselves first?”
+- Drill: play 10–15 minutes of Deathmatch focusing only on counter-strafing and stopping before shots.
+- Drill: VOD review 2 rounds after each game where your team threw man advantage. Write down what should have happened instead.
+
+8. Suggested Practice Maps / Routines
+- Aim: use a tracking and click-timing routine (e.g., Kovaaks / Aim Lab) for 15–20 minutes before ranked.
+- Utility: custom games to practice your agent’s core lineups and site execs on two priority maps.
+- VOD habit: one match per day, skim through all opening duels and label why each was won or lost.
+
+Summary:
+Carry these notes into your next session and focus on just one or two themes (e.g., over-rotations and man-advantage discipline). The goal is not perfection in one game, but consistent, incremental improvement across many matches.
+`;
+      recordAnalysis.textContent = review.trim();
+      lastSessionSummary = review.trim();
+      document.getElementById("sessionSummary").textContent = lastSessionSummary;
+      recordStatusText.textContent =
+        "Status: Analysis complete. A session summary has been generated below.";
+    }
+
+    // -------- REVIEW PREFERENCES --------
+    const reviewFocusSelect = document.getElementById("reviewFocus");
+    const reviewNotes = document.getElementById("reviewNotes");
+    const updateReviewPrefsBtn = document.getElementById("updateReviewPrefsBtn");
+    const reviewPrefStatus = document.getElementById("reviewPrefStatus");
+
+    function loadReviewPrefs() {
+      try {
+        const data = JSON.parse(localStorage.getItem(REVIEW_PREF_KEY));
+        if (data) {
+          if (data.focus) reviewFocusSelect.value = data.focus;
+          if (data.notes) reviewNotes.value = data.notes;
+          reviewPrefStatus.textContent =
+            "Loaded stored preference from your browser.";
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    updateReviewPrefsBtn.addEventListener("click", () => {
+      const data = {
+        focus: reviewFocusSelect.value,
+        notes: reviewNotes.value.trim()
+      };
+      localStorage.setItem(REVIEW_PREF_KEY, JSON.stringify(data));
+      reviewPrefStatus.textContent =
+        "Preference saved locally. Include these values when calling your backend/model.";
+    });
+
+    // -------- TRAINING PLAN GENERATOR --------
+    const currentRank = document.getElementById("currentRank");
+    const roleSelect = document.getElementById("role");
+    const hoursPerDay = document.getElementById("hoursPerDay");
+    const generatePlanBtn = document.getElementById("generatePlanBtn");
+    const trainingPlanOutput = document.getElementById("trainingPlanOutput");
+
+    function generateTrainingPlanText(rank, role, hours) {
+      const hoursText = `${hours.toFixed(1)}h/day`;
+      let focusLine = "";
+      if (rank === "iron" || rank === "silver") {
+        focusLine =
+          "- Priority: fundamentals — crosshair placement, movement, and simple site execs.\n";
+      } else if (rank === "plat") {
+        focusLine =
+          "- Priority: mid-round rotations, spacing, and structured utility usage.\n";
+      } else {
+        focusLine =
+          "- Priority: macro structure, protocol-based play, and minimizing unforced errors.\n";
+      }
+
+      let roleFocus = "";
+      if (role === "duelist") {
+        roleFocus =
+          "• Duelist: focus on entry pathing, spacing from your team, and turning space into concrete advantages (spike plants, picks, or map control).\n";
+      } else if (role === "controller") {
+        roleFocus =
+          "• Controller: refine smoke timings, denial of key sightlines, and post-plant lineups.\n";
+      } else if (role === "initiator") {
+        roleFocus =
+          "• Initiator: study optimal recon routes and pair your info with immediate team action.\n";
+      } else if (role === "sentinel") {
+        roleFocus =
+          "• Sentinel: build consistent setups that stall pushes and provide flank security.\n";
+      } else {
+        roleFocus =
+          "• Flex: maintain a small pool of 3–4 agents, each with reliable setups on 2 maps.\n";
+      }
+
+      return `
+[Personal Training Plan • ${hoursText}]
+
+1. Focus Overview
+${focusLine}${roleFocus}
+
+2. Daily Structure (${hoursText})
+- ${Math.max(10, Math.round(hours * 20))} min: Warmup aim (tracking, click-timing, strafing) in your preferred tool or Deathmatch.
+- ${Math.max(10, Math.round(hours * 20))} min: Custom games for utility (lineups, smokes, setups) on 1–2 priority maps.
+- ${Math.max(20, Math.round(hours * 30))} min: Ranked / scrims played with a clear focus for the day (e.g., trading properly, not dying first on defense).
+- ${Math.max(10, Math.round(hours * 20))} min: Fast VOD review of 2–3 key rounds from your last game.
+
+3. Weekly Benchmarks
+- Reduce your first-death rate by ~5% while maintaining or improving first-kill rate.
+- Increase rounds where utility is used before contact rather than after you are already fighting.
+- Log every game’s main mistake theme (e.g., over-rotations, solo peeks, poor post-plant).
+
+4. Specific Tasks
+- After each session, tag 3 rounds where a round win turned into a loss; note the exact decision that flipped the round.
+- Create 1 new setup or exec per week for your main map/agent combo and practice it until it feels automatic.
+- Once per week, review a full match focusing only on mid-round decisions (rotations, re-aggression, re-takes).
+
+5. Review Loop
+- Feed your match logs and summaries back into the AI at the end of the week.
+- Ask the model to re-generate this plan with updated weaknesses and track whether your metrics are trending upward over time.
+`;
+    }
+
+    generatePlanBtn.addEventListener("click", () => {
+      const h = parseFloat(hoursPerDay.value || "1.5");
+      const safeH = isNaN(h) || h <= 0 ? 1.0 : h;
+      const txt = generateTrainingPlanText(currentRank.value, roleSelect.value, safeH);
+      trainingPlanOutput.textContent = txt.trim();
+    });
+
+    // -------- PROGRESS DASHBOARD --------
+    const fkInput = document.getElementById("firstKillRate");
+    const fdInput = document.getElementById("firstDeathRate");
+    const utilInput = document.getElementById("utilEff");
+    const tradeInput = document.getElementById("tradePart");
+    const ecoInput = document.getElementById("economyScore");
+    const addMatchBtn = document.getElementById("addMatchBtn");
+    const resetProgressBtn = document.getElementById("resetProgressBtn");
+
+    const matchesLoggedEl = document.getElementById("matchesLogged");
+    const avgFKEl = document.getElementById("avgFK");
+    const avgFDEl = document.getElementById("avgFD");
+    const avgUtilEl = document.getElementById("avgUtil");
+    const avgTradeEl = document.getElementById("avgTrade");
+    const avgEcoEl = document.getElementById("avgEco");
+
+    const avgFKBar = document.getElementById("avgFKBar");
+    const avgFDBar = document.getElementById("avgFDBar");
+    const avgUtilBar = document.getElementById("avgUtilBar");
+    const avgTradeBar = document.getElementById("avgTradeBar");
+    const avgEcoBar = document.getElementById("avgEcoBar");
+
+    function loadProgress() {
+      try {
+        const data = JSON.parse(localStorage.getItem(PROGRESS_KEY));
+        if (data && Array.isArray(data.matches)) {
+          updateProgressUI(data.matches);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function saveProgress(matches) {
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify({ matches }));
+    }
+
+    function updateProgressUI(matches) {
+      const n = matches.length;
+      matchesLoggedEl.textContent = n;
+      if (n === 0) {
+        avgFKEl.textContent = "–";
+        avgFDEl.textContent = "–";
+        avgUtilEl.textContent = "–";
+        avgTradeEl.textContent = "–";
+        avgEcoEl.textContent = "–";
+        [avgFKBar, avgFDBar, avgUtilBar, avgTradeBar, avgEcoBar].forEach(bar => {
+          bar.style.width = "0%";
+        });
+        return;
+      }
+      const sum = matches.reduce(
+        (acc, m) => {
+          acc.fk += m.fk;
+          acc.fd += m.fd;
+          acc.util += m.util;
+          acc.trade += m.trade;
+          acc.eco += m.eco;
+          return acc;
+        },
+        { fk: 0, fd: 0, util: 0, trade: 0, eco: 0 }
+      );
+      const avgFK = sum.fk / n;
+      const avgFD = sum.fd / n;
+      const avgUtil = sum.util / n;
+      const avgTrade = sum.trade / n;
+      const avgEco = sum.eco / n;
+
+      avgFKEl.textContent = avgFK.toFixed(1) + " %";
+      avgFDEl.textContent = avgFD.toFixed(1) + " %";
+      avgUtilEl.textContent = avgUtil.toFixed(1) + " %";
+      avgTradeEl.textContent = avgTrade.toFixed(1) + " %";
+      avgEcoEl.textContent = avgEco.toFixed(1) + " %";
+
+      avgFKBar.style.width = Math.min(100, Math.max(0, avgFK)) + "%";
+      avgFDBar.style.width = Math.min(100, Math.max(0, avgFD)) + "%";
+      avgUtilBar.style.width = Math.min(100, Math.max(0, avgUtil)) + "%";
+      avgTradeBar.style.width = Math.min(100, Math.max(0, avgTrade)) + "%";
+      avgEcoBar.style.width = Math.min(100, Math.max(0, avgEco)) + "%";
+    }
+
+    addMatchBtn.addEventListener("click", () => {
+      const fk = parseFloat(fkInput.value);
+      const fd = parseFloat(fdInput.value);
+      const util = parseFloat(utilInput.value);
+      const trade = parseFloat(tradeInput.value);
+      const eco = parseFloat(ecoInput.value);
+      if (
+        [fk, fd, util, trade, eco].some(
+          v => isNaN(v) || v < 0 || v > 100
+        )
+      ) {
+        alert("Please enter valid percentages between 0 and 100 for all metrics.");
+        return;
+      }
+      let matches = [];
+      try {
+        const data = JSON.parse(localStorage.getItem(PROGRESS_KEY));
+        if (data && Array.isArray(data.matches)) matches = data.matches;
+      } catch (e) {
+        console.error(e);
+      }
+      matches.push({ fk, fd, util, trade, eco });
+      saveProgress(matches);
+      updateProgressUI(matches);
+      fkInput.value = fdInput.value = utilInput.value = tradeInput.value = ecoInput.value = "";
+    });
+
+    resetProgressBtn.addEventListener("click", () => {
+      if (confirm("Clear all logged match data from this browser?")) {
+        saveProgress([]);
+        updateProgressUI([]);
+      }
+    });
+
+    // -------- CONTACT (LOCAL) --------
+    const contactName = document.getElementById("contactName");
+    const contactEmail = document.getElementById("contactEmail");
+    const contactMsg = document.getElementById("contactMsg");
+    const contactBtn = document.getElementById("contactBtn");
+    const contactStatus = document.getElementById("contactStatus");
+
+    function loadContact() {
+      try {
+        const data = JSON.parse(localStorage.getItem(CONTACT_KEY));
+        if (data) {
+          if (data.name) contactName.value = data.name;
+          if (data.email) contactEmail.value = data.email;
+          if (data.msg) contactMsg.value = data.msg;
+          contactStatus.textContent =
+            "Loaded saved message from your browser. Hook this form to your backend to send it.";
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    contactBtn.addEventListener("click", () => {
+      const data = {
+        name: contactName.value.trim(),
+        email: contactEmail.value.trim(),
+        msg: contactMsg.value.trim()
+      };
+      localStorage.setItem(CONTACT_KEY, JSON.stringify(data));
+      contactStatus.textContent =
+        "Message saved locally. In production, send this payload to your server or ticket system.";
+    });
+
+    // -------- INITIAL LOAD --------
+    loadProgress();
+    loadReviewPrefs();
+    loadContact();
+  </script>
+</body>
+</html>
