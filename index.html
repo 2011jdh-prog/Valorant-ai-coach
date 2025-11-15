@@ -9,8 +9,8 @@
       --bg: #050509;
       --bg-alt: #0b0b12;
       --card: #10101b;
-      --accent: #ff4655; /* Valorant red */
-      --accent-alt: #22d3ee; /* cyan */
+      --accent: #ff4655;
+      --accent-alt: #22d3ee;
       --text: #e5e7eb;
       --muted: #9ca3af;
       --border: #1f2933;
@@ -121,6 +121,7 @@
       font-size: 0.75rem;
       text-transform: uppercase;
       letter-spacing: 0.14em;
+      cursor: pointer;
     }
 
     main {
@@ -484,7 +485,6 @@
     }
 
     /* FULLSCREEN TACTICAL OVERLAY */
-
     .tactical-overlay {
       position: fixed;
       inset: 0;
@@ -545,6 +545,9 @@
       border-radius: 0.55rem;
       background: #020617;
       margin-top: 0.4rem;
+      object-fit: contain;
+      max-height: 260px;
+      display: none;
     }
 
     .overlay-close-btn {
@@ -680,9 +683,9 @@
         <div class="section-kicker">Live Coaching Mode</div>
         <h2 class="section-title">Low-latency screen viewing with round-by-round guidance.</h2>
         <p class="section-subtitle">
-          Share your screen directly to the AI and receive continuous feedback on crosshair placement, map
-          movement, rotations, tempo control, and more. Ask questions via microphone or text and receive spoken
-          responses, while the tactical overlay can expand to fill your entire screen.
+          Share your screen directly to the AI and receive continuous feedback. Ask questions through your
+          microphone or text, and the AI responds vocally. The tactical overlay can cover your whole screen to
+          highlight rotations, timings, lineups, and defensive setups in real time.
         </p>
       </div>
       <div class="grid-2">
@@ -694,18 +697,12 @@
             </div>
             <p class="small muted" style="margin-bottom:0.6rem;">
               Start a secure screen capture. In a full deployment, your gameplay feed is streamed via WebRTC to
-              the VALORANT AI model for analysis, while this UI renders tactical overlays and audio responses.
+              the VALORANT AI model for analysis, while this UI renders overlays and audio feedback.
             </p>
             <div class="hero-actions" style="margin-bottom:0.5rem;">
-              <button class="btn-primary" id="startLiveBtn">
-                Start Live Coaching
-              </button>
-              <button class="btn-ghost" id="stopLiveBtn" disabled>
-                Stop
-              </button>
-              <button class="btn-ghost" id="toggleOverlayBtn">
-                Toggle Fullscreen Overlay
-              </button>
+              <button class="btn-primary" id="startLiveBtn">Start Live Coaching</button>
+              <button class="btn-ghost" id="stopLiveBtn" disabled>Stop</button>
+              <button class="btn-ghost" id="toggleOverlayBtn">Toggle Fullscreen Overlay</button>
             </div>
             <div class="small muted" id="liveStatusText">
               Status: Not streaming.
@@ -725,21 +722,17 @@
             <div class="field">
               <label>Ask the AI a question (voice or text)</label>
               <div class="hero-actions">
-                <button class="btn-primary" id="askMicBtn">
-                  Ask via Microphone
-                </button>
+                <button class="btn-primary" id="askMicBtn">Ask via Microphone</button>
                 <input
                   type="text"
                   id="askTextInput"
-                  placeholder="e.g. What Viper lineup should I use on A site Bind?"
+                  placeholder="e.g. Viper post-plant lineup Haven A"
                 />
-                <button class="btn-ghost" id="askTextBtn">
-                  Send
-                </button>
+                <button class="btn-ghost" id="askTextBtn">Send</button>
               </div>
               <p class="small muted" id="askStatus">
                 Voice questions use browser speech recognition when available. The AI replies aloud via speech
-                synthesis.
+                synthesis and can open lineup pages for you.
               </p>
             </div>
             <div class="scroll-panel analysis-block small" id="qaLog">
@@ -749,16 +742,14 @@
         </div>
         <div class="card">
           <div class="card-inner">
-            <div class="pill">
-              AI Tactical Overlay
-            </div>
+            <div class="pill">AI Tactical Overlay</div>
             <p class="small muted" style="margin-bottom:0.5rem;">
               While your screen is shared, the AI surfaces real-time cues for:
             </p>
             <ul class="small muted" style="margin-left:1.1rem;margin-bottom:0.7rem;">
               <li>Predicted enemy rotations and patterns</li>
-              <li>Utility timing, lineups, and combo suggestions</li>
-              <li>Positioning adjustments and off-angles</li>
+              <li>Utility timing, lineups, and combos</li>
+              <li>Sentinel defensive setups and trap nets</li>
               <li>Tempo calls: stall, contact, explode, or save</li>
             </ul>
             <div class="divider"></div>
@@ -852,12 +843,8 @@
               voice) is processed by the analysis engine and a complete match report is generated.
             </p>
             <div class="hero-actions" style="margin-bottom:0.5rem;">
-              <button class="btn-primary" id="startRecordBtn">
-                Start Recording
-              </button>
-              <button class="btn-ghost" id="stopRecordBtn" disabled>
-                Stop Recording
-              </button>
+              <button class="btn-primary" id="startRecordBtn">Start Recording</button>
+              <button class="btn-ghost" id="stopRecordBtn" disabled>Stop Recording</button>
             </div>
             <div class="small muted" id="recordStatusText">
               Status: Not recording.
@@ -1012,11 +999,11 @@
     <section id="lineups">
       <div class="section-header">
         <div class="section-kicker">Lineups & Setups</div>
-        <h2 class="section-title">Map-specific lineups and defensive setups for every role.</h2>
+        <h2 class="section-title">Map-specific lineups and sentinel setups for every role.</h2>
         <p class="section-subtitle">
           This section acts as a structured library of lineups/setups that the AI coach can reference during live
-          play. In a full implementation, each entry would be linked to short videos or images and triggered
-          contextually when you ask for help.
+          play. Some attack/utility lineups link out to lineupsvalorant.com, while sentinel defensive setups are
+          stored locally and shown directly in the overlay.
         </p>
       </div>
       <div class="grid-2">
@@ -1027,18 +1014,37 @@
               <div class="field">
                 <label for="lineupMapSelect">Map</label>
                 <select id="lineupMapSelect">
-                  <option value="bind">Bind</option>
                   <option value="ascent">Ascent</option>
+                  <option value="bind">Bind</option>
                   <option value="haven">Haven</option>
-                  <option value="split">Split</option>
+                  <option value="icebox">Icebox</option>
                   <option value="lotus">Lotus</option>
+                  <option value="sunset">Sunset</option>
+                  <option value="corrode">Corrode</option>
                 </select>
               </div>
               <div class="field">
                 <label for="lineupAgentSelect">Agent</label>
                 <select id="lineupAgentSelect">
+                  <option value="phoenix">Phoenix</option>
+                  <option value="raze">Raze</option>
+                  <option value="brimstone">Brimstone</option>
                   <option value="viper">Viper</option>
+                  <option value="clove">Clove</option>
+                  <option value="harbor">Harbor</option>
+                  <option value="sova">Sova</option>
+                  <option value="skye">Skye</option>
+                  <option value="kayo">KAY/O</option>
+                  <option value="breach">Breach</option>
+                  <option value="fade">Fade</option>
+                  <option value="gekko">Gekko</option>
+                  <option value="tejo">Tejo</option>
+                  <option value="cypher">Cypher</option>
                   <option value="killjoy">Killjoy</option>
+                  <option value="chamber">Chamber</option>
+                  <option value="deadlock">Deadlock</option>
+                  <option value="vyse">Vyse</option>
+                  <option value="veto">Veto</option>
                 </select>
               </div>
             </div>
@@ -1046,8 +1052,8 @@
               Load Setups
             </button>
             <p class="hint">
-              This demo includes a small curated subset (e.g. Viper post-plant lineups, Killjoy defensive setups)
-              to show the structure. Extend the database with more maps and agents.
+              Some lineups have external links; sentinel defensive setups are described and shown entirely inside
+              this site. You can later add your own screenshots under <code>assets/lineups/</code>.
             </p>
           </div>
         </div>
@@ -1056,8 +1062,9 @@
             <div class="pill">Available Lineups</div>
             <div class="scroll-panel analysis-block small" id="lineupList">
               Choose a map and agent, then select “Load Setups”. Lineups will be listed here with short text
-              instructions. When triggered via the live coach, they can also be displayed in the fullscreen
-              tactical overlay alongside images or short clips.
+              instructions and optional images. When triggered via the live coach, they are also displayed
+              fullscreen in the tactical overlay. If a lineup has an external reference, the AI can open it in a
+              new tab for you.
             </div>
           </div>
         </div>
@@ -1258,128 +1265,128 @@
       <div class="tactical-overlay-panel">
         <h3>Lineup / Setup Visuals</h3>
         <div class="tactical-overlay-body" id="overlayLineupDetails">
-          When you ask for a lineup (e.g. “Viper post-plant for A site Bind”), the AI can fetch a relevant
+          When you ask for a lineup (e.g. “Viper post-plant for A site Haven”), the AI can fetch a relevant
           entry and present it here. In production, this would embed short videos or images for the exact lineup.
         </div>
-        <video id="overlayLineupMedia" controls playsinline></video>
+        <img id="overlayLineupMedia" alt="Lineup illustration" />
       </div>
     </div>
   </div>
 
   <script>
-    // ---------- SMALL LINEUP DATABASE (DEMO) ----------
-    // Extend this with more maps/agents/lineups as needed.
-    const LINEUPS = {
-      bind: {
-        viper: [
-          {
-            name: "Post-plant Snake Bite • A Default",
-            type: "post-plant",
-            description:
-              "Stand in A Short near the wooden box. Aim your crosshair slightly above the lamp on the wall and left-click Snake Bite. The molly lands on default plant, covering the entire spike.",
-            mediaHint: "Use a short clip showing your crosshair lineup from A Short toward default.",
-          },
-          {
-            name: "A Site One-way • A Short",
-            type: "defensive",
-            description:
-              "From A site behind triple, aim your wall so that it cuts off the A Short push but keeps you a gap to play around on default. Combine with an orb at the choke to punish rushed hits.",
-            mediaHint: "Graphic overlay showing wall placement from triple to A Short.",
-          },
-        ],
-        killjoy: [
-          {
-            name: "Defensive Setup • A Site Anchor",
-            type: "defensive",
-            description:
-              "Turret on the box watching A Short and A site cross. Alarmbot in front of truck to catch dash entries. Double Nanos under default and behind truck for post-contact damage.",
-            mediaHint: "Top-down diagram of turret, Alarmbot, and Nanos placements around A site.",
-          },
-        ],
-      },
-      ascent: {
-        viper: [
-          {
-            name: "Post-plant Snake Bite • A Default",
-            type: "post-plant",
-            description:
-              "From A Main, hug the left wall. Aim just above the top of the A Heaven archway and left-click Snake Bite. The molly lands on default plant, denying defuses.",
-            mediaHint: "Short lineup clip from A Main to default plant.",
-          },
-        ],
-        killjoy: [
-          {
-            name: "Mid & B Control Setup",
-            type: "defensive",
-            description:
-              "Turret watching Mid from Market. Alarmbot at B Main entrance. Nanos on B Main choke and default box. This slows B hits and gives info on mid pressure.",
-            mediaHint: "Mini-map image marking turret and Nano placements around mid/Market/B Main.",
-          },
-        ],
-      },
-      haven: {
-        viper: [
-          {
-            name: "C Site Post-plant Molly",
-            type: "post-plant",
-            description:
-              "From C Long after planting default, play behind the long boxes. Aim at the top of the C site back wall and fire Snake Bite. It lands on default to deny half/defuse.",
-            mediaHint: "Short POV clip from C Long showing the lineup.",
-          },
-        ],
-        killjoy: [
-          {
-            name: "C Site Lockdown",
-            type: "defensive",
-            description:
-              "Lockdown placed deep on site covers all of C, forcing attackers to either break it or give up space. Turret on platform and Nanos on default/backsite to punish delayed pushes.",
-            mediaHint: "Diagram of Lockdown radius plus turret and Nano spots.",
-          },
-        ],
-      },
-      split: {
-        viper: [
-          {
-            name: "B Site Exec Wall",
-            type: "attack",
-            description:
-              "From B Main, place your wall to cut Heaven and CT in half, creating a one-way style entrance onto site. Combine with smoke or orb for pillar to isolate fights.",
-            mediaHint: "Video showing the wall activation from B Main.",
-          },
-        ],
-        killjoy: [
-          {
-            name: "Mid Control Setup",
-            type: "defensive",
-            description:
-              "Turret watching B Heaven push, Alarmbot under ropes, and Nanos on mid mail for burst damage when contact is made.",
-            mediaHint: "Minimap with mid/ropes/mail utility placements.",
-          },
-        ],
-      },
-      lotus: {
-        viper: [
-          {
-            name: "A Site Plant Denial",
-            type: "post-plant",
-            description:
-              "From A Main, line up your Snake Bite with the edge of the rotating door frame. The molly lands on A default plant and covers the spike.",
-            mediaHint: "Short clip demonstrating the rotating door lineup.",
-          },
-        ],
-        killjoy: [
-          {
-            name: "B Site Anchor Setup",
-            type: "defensive",
-            description:
-              "Turret watching B Main and B site cross. Alarmbot on the B site entrance from A Link. Nanos tucked in common plant spots to punish quick plants.",
-            mediaHint: "Diagram showing turret and Nanos inside B site.",
-          },
-        ],
-      },
+    // ----------------- MAP & AGENT & LINEUPS DATA -----------------
+    const MAPS = ["ascent", "bind", "haven", "icebox", "lotus", "sunset", "corrode"];
+
+    const AGENT_META = {
+      phoenix: { display: "Phoenix", role: "Duelist" },
+      raze: { display: "Raze", role: "Duelist" },
+      brimstone: { display: "Brimstone", role: "Controller" },
+      viper: { display: "Viper", role: "Controller" },
+      clove: { display: "Clove", role: "Controller" },
+      harbor: { display: "Harbor", role: "Controller" },
+      sova: { display: "Sova", role: "Initiator" },
+      skye: { display: "Skye", role: "Initiator" },
+      kayo: { display: "KAY/O", role: "Initiator" },
+      breach: { display: "Breach", role: "Initiator" },
+      fade: { display: "Fade", role: "Initiator" },
+      gekko: { display: "Gekko", role: "Initiator" },
+      tejo: { display: "Tejo", role: "Initiator" },
+      cypher: { display: "Cypher", role: "Sentinel" },
+      killjoy: { display: "Killjoy", role: "Sentinel" },
+      chamber: { display: "Chamber", role: "Sentinel" },
+      deadlock: { display: "Deadlock", role: "Sentinel" },
+      vyse: { display: "Vyse", role: "Sentinel" },
+      veto: { display: "Veto", role: "Sentinel" },
     };
 
-    // ---------- GLOBAL STATE ----------
+    // LINEUPS[map][agent] = [{ name, type, description, sourceUrl, imagePath }]
+    const LINEUPS = {};
+
+    function t(str) {
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    // Initialise empty maps
+    MAPS.forEach((m) => (LINEUPS[m] = {}));
+
+    // A few concrete external lineups for attack/utility agents (linking to lineupsvalorant.com)
+    LINEUPS["ascent"]["viper"] = [
+      {
+        name: "Viper post-plant lineup – A Generator (Ascent)",
+        type: "post-plant",
+        description:
+          "From A Lobby, throw a Snake Bite that lands on A generator to punish anyone sticking the spike. " +
+          "Plant close to generator and fall back to lobby or main, then pop the molly when you hear the tap.",
+        sourceUrl: "https://lineupsvalorant.com/?map=Ascent&end=A+Generator&agent=Viper",
+        imagePath: null,
+      },
+    ];
+
+    LINEUPS["ascent"]["sova"] = [
+      {
+        name: "Sova recon dart – A Site sweep (Ascent)",
+        type: "info",
+        description:
+          "A recon dart from A Lobby that scans most of site before your exec. Use it early in the round to " +
+          "reveal common anchor spots like dice, generator, and default.",
+        sourceUrl: "https://lineupsvalorant.com/?map=Ascent&end=A+Site&agent=Sova",
+        imagePath: null,
+      },
+    ];
+
+    LINEUPS["bind"]["viper"] = [
+      {
+        name: "Viper post-plant lineup – A Default (Bind)",
+        type: "post-plant",
+        description:
+          "Plant spike at A default, then fall back to A Short. Use a practiced Snake Bite lineup from short " +
+          "to land directly on default and deny anyone sticking the defuse.",
+        sourceUrl: "https://lineupsvalorant.com/?map=Bind&agent=Viper",
+        imagePath: null,
+      },
+    ];
+
+    LINEUPS["haven"]["viper"] = [
+      {
+        name: "Viper post-plant lineup – A Default (Haven)",
+        type: "post-plant",
+        description:
+          "Plant A default and fall to A Long. Use a Snake Bite lineup from long to land on default. This " +
+          "lets you play safely from range while still denying the defuse.",
+        sourceUrl: "https://lineupsvalorant.com/?map=Haven&end=A+Default&agent=Viper",
+        imagePath: null,
+      },
+    ];
+
+    // Sentinel DEFENSIVE setups: no external site, local descriptions only
+    const SENTINEL_KEYS = ["cypher", "killjoy", "chamber", "deadlock", "vyse", "veto"];
+
+    MAPS.forEach((mapKey) => {
+      SENTINEL_KEYS.forEach((agentKey) => {
+        if (!LINEUPS[mapKey][agentKey]) LINEUPS[mapKey][agentKey] = [];
+        const agentName = AGENT_META[agentKey].display;
+        const mapName = t(mapKey);
+        LINEUPS[mapKey][agentKey].push({
+          name: `${agentName} defensive setup – ${mapName} A site anchor`,
+          type: "defensive",
+          description:
+            `${agentName} default defensive setup for ${mapName} A site.\n` +
+            `• Place your primary trap network to cover the most common entry paths into A (main and one extra angle).\n` +
+            `• Use one utility piece as an early warning (info) and the rest to punish any commit through the choke.\n` +
+            `• Position yourself so you can swing off your utility triggers instead of dry-peeking first.\n` +
+            `Adjust trap positions by a few steps each round so enemies cannot perfectly pre-aim or clear them.`,
+          sourceUrl: null,
+          imagePath: null,
+        });
+      });
+    });
+
+    function getLineupsFor(mapKey, agentKey) {
+      if (!LINEUPS[mapKey] || !LINEUPS[mapKey][agentKey]) return [];
+      return LINEUPS[mapKey][agentKey];
+    }
+
+    // ----------------- GLOBAL STATE -----------------
     let liveStream = null;
     let liveSuggestionInterval = null;
 
@@ -1388,42 +1395,39 @@
     let combinedRecordStream = null;
     let mediaRecorder = null;
     let recordedChunks = [];
+
     let lastSessionSummary = "";
     const PROGRESS_KEY = "valorant_ai_coach_progress_v1";
     const REVIEW_PREF_KEY = "valorant_ai_coach_review_pref_v1";
     const CONTACT_KEY = "valorant_ai_coach_contact_v1";
 
-    // ---------- NAVIGATION / SMOOTH SCROLL ----------
-    document.querySelectorAll("[data-scroll]").forEach(btn => {
+    // ----------------- NAVIGATION / SMOOTH SCROLL -----------------
+    document.querySelectorAll("[data-scroll]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const target = btn.getAttribute("data-scroll");
         const el = document.querySelector(target);
-        if (el) {
-          el.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     });
 
     const navLinks = document.querySelectorAll(".nav-link");
-    navLinks.forEach(link => {
-      link.addEventListener("click", e => {
+    navLinks.forEach((link) => {
+      link.addEventListener("click", (e) => {
         e.preventDefault();
         const targetId = link.getAttribute("href");
         const target = document.querySelector(targetId);
-        if (target) {
-          target.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     });
 
-    const sections = [...document.querySelectorAll("section")];
+    const sections = Array.from(document.querySelectorAll("section"));
     window.addEventListener("scroll", () => {
       const scrollPos = window.scrollY || window.pageYOffset;
       let currentId = "home";
-      sections.forEach(sec => {
+      sections.forEach((sec) => {
         if (scrollPos >= sec.offsetTop - 120) currentId = sec.id;
       });
-      navLinks.forEach(l => {
+      navLinks.forEach((l) => {
         l.classList.toggle("active", l.getAttribute("href") === "#" + currentId);
       });
     });
@@ -1434,7 +1438,7 @@
       mainNav.classList.toggle("open");
     });
 
-    // ---------- FULLSCREEN TACTICAL OVERLAY ----------
+    // ----------------- FULLSCREEN TACTICAL OVERLAY -----------------
     const tacticalOverlay = document.getElementById("tacticalOverlay");
     const overlayCloseBtn = document.getElementById("overlayCloseBtn");
     const overlayFeed = document.getElementById("overlayFeed");
@@ -1458,16 +1462,16 @@
       else showOverlay("Live Manual");
     });
 
-    // ---------- BASIC TTS FOR AI RESPONSES ----------
+    // ----------------- BASIC TTS -----------------
     function speak(text) {
       if (!("speechSynthesis" in window)) return;
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.rate = 1;
-      utter.pitch = 1;
-      speechSynthesis.speak(utter);
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 1;
+      u.pitch = 1;
+      speechSynthesis.speak(u);
     }
 
-    // ---------- LIVE COACHING (SCREEN SHARE + VOICE Q&A) ----------
+    // ----------------- LIVE COACHING: SCREEN SHARE -----------------
     const startLiveBtn = document.getElementById("startLiveBtn");
     const stopLiveBtn = document.getElementById("stopLiveBtn");
     const livePreview = document.getElementById("livePreview");
@@ -1477,35 +1481,29 @@
     const heroStatusText = document.getElementById("heroStatusText");
     const heroSuggestionPanel = document.getElementById("heroSuggestionPanel");
 
-    const askMicBtn = document.getElementById("askMicBtn");
-    const askTextInput = document.getElementById("askTextInput");
-    const askTextBtn = document.getElementById("askTextBtn");
-    const askStatus = document.getElementById("askStatus");
-    const qaLog = document.getElementById("qaLog");
-
     const liveSuggestions = [
-      "Crosshair: pre-aim common head-height angles before you swing.",
-      "Tempo: slow down after getting a pick; force the enemy to react.",
-      "Utility: pair your entry with a flash or recon instead of dry peeking.",
-      "Rotations: avoid over-rotating; hold space unless you have solid info.",
+      "Crosshair: pre-aim common angles at head height before you swing.",
+      "Tempo: slow down after you get a pick; make the enemy react to you.",
+      "Utility: plan your utility before contact instead of reacting late.",
+      "Rotations: avoid over-rotating off one footstep or one piece of utility.",
       "Trading: play close enough to teammates that every duel can be traded.",
-      "Minimap: glance after every piece of information — sound, ult, utility.",
+      "Minimap: glance after each piece of info — ult, gunshot, or utility.",
       "Economy: track enemy buys; expect rifles after a full save.",
-      "Positioning: avoid standing in open spaces with no cover options.",
+      "Positioning: avoid standing in the open with no cover to fall back to.",
       "Post-plant: play for lineups or crossfires, not solo hero swings.",
       "Communication: turn your decisions into short, clear verbal plans.",
     ];
 
     function startLiveSuggestions() {
       if (liveSuggestionInterval) return;
-      let index = 0;
+      let i = 0;
       liveCoachingFeed.textContent = "";
       liveSuggestionInterval = setInterval(() => {
-        const next = "• " + liveSuggestions[index % liveSuggestions.length];
+        const next = "• " + liveSuggestions[i % liveSuggestions.length];
         liveCoachingFeed.textContent = next + "\n" + liveCoachingFeed.textContent;
         heroSuggestionPanel.textContent = next + "\n" + heroSuggestionPanel.textContent;
         overlayFeed.textContent = next + "\n" + overlayFeed.textContent;
-        index++;
+        i++;
       }, 4500);
     }
 
@@ -1524,14 +1522,14 @@
       try {
         liveStream = await navigator.mediaDevices.getDisplayMedia({
           video: { frameRate: 30 },
-          audio: true, // desktop audio if available
+          audio: true,
         });
         livePreview.srcObject = liveStream;
         startLiveBtn.disabled = true;
         stopLiveBtn.disabled = false;
         liveStatusText.textContent = "Status: Streaming. The AI can now observe your gameplay.";
         liveIndicatorText.textContent = "Live";
-        document.querySelectorAll(".status-dot-live").forEach(dot => {
+        document.querySelectorAll(".status-dot-live").forEach((dot) => {
           dot.style.opacity = "1";
         });
         heroStatusText.textContent = "Live Coaching Active";
@@ -1539,215 +1537,240 @@
         showOverlay("Live Coaching");
 
         liveStream.getVideoTracks()[0].addEventListener("ended", () => {
-          stopLiveCoaching();
+          stopLive();
         });
-      } catch (err) {
-        console.error(err);
-        liveStatusText.textContent = "Status: Screen sharing was cancelled or failed.";
+      } catch (e) {
+        console.error(e);
+        alert("Screen share was cancelled or failed.");
       }
     });
 
-    function stopLiveCoaching() {
+    function stopLive() {
       if (liveStream) {
-        liveStream.getTracks().forEach(t => t.stop());
+        liveStream.getTracks().forEach((t) => t.stop());
         liveStream = null;
       }
-      livePreview.srcObject = null;
       startLiveBtn.disabled = false;
       stopLiveBtn.disabled = true;
       liveStatusText.textContent = "Status: Not streaming.";
       liveIndicatorText.textContent = "Offline";
-      document.querySelectorAll(".status-dot-live").forEach(dot => {
+      document.querySelectorAll(".status-dot-live").forEach((dot) => {
         dot.style.opacity = "0.3";
       });
       heroStatusText.textContent = "Idle";
       stopLiveSuggestions();
     }
 
-    stopLiveBtn.addEventListener("click", () => {
-      stopLiveCoaching();
-    });
+    stopLiveBtn.addEventListener("click", stopLive);
 
-    // -------- Voice / Text questions to AI (simulated) --------
-    function findLineupInQuestion(q) {
-      q = q.toLowerCase();
-      const maps = ["bind", "ascent", "haven", "split", "lotus"];
-      const agents = ["viper", "killjoy"];
+    // ----------------- LIVE COACHING: Q&A + LINEUP OPENING -----------------
+    const askMicBtn = document.getElementById("askMicBtn");
+    const askTextInput = document.getElementById("askTextInput");
+    const askTextBtn = document.getElementById("askTextBtn");
+    const askStatus = document.getElementById("askStatus");
+    const qaLog = document.getElementById("qaLog");
 
-      let map = maps.find(m => q.includes(m)) || "bind"; // default
-      let agent = agents.find(a => q.includes(a)) || "viper";
-      const needsPostPlant =
-        q.includes("plant") || q.includes("post") || q.includes("poison") || q.includes("molly");
-
-      const mapEntry = LINEUPS[map] && LINEUPS[map][agent];
-      if (!mapEntry || mapEntry.length === 0) return null;
-
-      let lineup =
-        mapEntry.find(l => needsPostPlant && l.type === "post-plant") ||
-        mapEntry[0];
-
-      return { map, agent, lineup };
+    function logQA(question, answer) {
+      qaLog.textContent = "You: " + question + "\nAI: " + answer + "\n\n" + qaLog.textContent;
     }
 
-    function showLineupInOverlay(info) {
-      if (!info) return;
-      const { map, agent, lineup } = info;
-      showOverlay("Lineup Helper");
-      overlayLineupDetails.textContent =
-        `${lineup.name}\n\nMap: ${map[0].toUpperCase() + map.slice(1)} | Agent: ${
-          agent[0].toUpperCase() + agent.slice(1)
-        }\n\n` +
-        `${lineup.description}\n\nMedia note: ${lineup.mediaHint}`;
-      overlayLineupMedia.removeAttribute("src");
-      overlayLineupMedia.load();
+    // Simple keyword-based detection of agent + map from a question string
+    const AGENT_KEYWORDS = Object.keys(AGENT_META); // "viper", "sova", etc.
+    const MAP_KEYWORDS = MAPS; // "haven", "bind", etc.
+
+    function detectAgentMapFromText(text) {
+      const lower = text.toLowerCase();
+      let agentKey = null;
+      let mapKey = null;
+
+      AGENT_KEYWORDS.forEach((key) => {
+        if (lower.includes(key)) agentKey = key;
+      });
+
+      // handle "kay/o" variants
+      if (!agentKey && lower.includes("kay/o")) agentKey = "kayo";
+
+      MAP_KEYWORDS.forEach((m) => {
+        if (lower.includes(m)) mapKey = m;
+      });
+
+      return { agentKey, mapKey };
     }
 
-    function generateAnswerForQuestion(q) {
-      const lineupInfo = findLineupInQuestion(q);
-      if (lineupInfo) {
-        const { map, agent, lineup } = lineupInfo;
-        showLineupInOverlay(lineupInfo);
-        return (
-          `Here is a ${agent} lineup on ${map} that fits what you're asking for: ${lineup.name}. ` +
-          `Stand at the described position, follow the lineup instructions, and use it whenever the spike is planted there.`
-        );
+    // Show lineup in overlay (sentinel setups or attack lineups)
+    function showLineupInOverlay(mapKey, agentKey) {
+      const entries = getLineupsFor(mapKey, agentKey);
+      if (!entries.length) {
+        overlayLineupDetails.textContent =
+          "No stored lineup for " + AGENT_META[agentKey].display + " on " + t(mapKey) +
+          ". You can add one in the LINEUPS object in the script.";
+        overlayLineupMedia.style.display = "none";
+        showOverlay("Lineup View");
+        return;
       }
 
-      if (q.toLowerCase().includes("crosshair")) {
-        return "Keep your crosshair at head height, pre-aiming the next common angle before you move into it. Avoid dragging it while you run.";
+      const entry = entries[0]; // first match for now
+      overlayLineupDetails.textContent = entry.description;
+      if (entry.imagePath) {
+        // Supports image or mp4
+        if (entry.imagePath.toLowerCase().endsWith(".mp4")) {
+          // For simplicity in this demo: still use <img> placeholder, but you can switch to <video> element here.
+          overlayLineupMedia.style.display = "none";
+        } else {
+          overlayLineupMedia.src = entry.imagePath;
+          overlayLineupMedia.style.display = "block";
+        }
+      } else {
+        overlayLineupMedia.style.display = "none";
       }
-      if (q.toLowerCase().includes("rotate") || q.toLowerCase().includes("rotation")) {
-        return "Only rotate when you have reliable information: multiple sound cues, utility, or teammate confirmation. Over-rotating opens up free space for the enemy.";
-      }
-      if (q.toLowerCase().includes("economy") || q.toLowerCase().includes("eco")) {
-        return "Use simple rules: if at least four teammates can full buy comfortably, full buy. If not, call a save or half-buy together. Avoid being the only rifle in a full eco.";
-      }
-
-      return "Focus on one theme at a time. Right now, tighten your trading distance with teammates and avoid taking untradeable solo fights.";
+      showOverlay(entry.type === "defensive" ? "Defensive Setup" : "Lineup View");
     }
 
-    function addQAEntry(question, answer) {
-      const entry = `You: ${question}\nAI: ${answer}\n\n`;
-      qaLog.textContent = entry + qaLog.textContent;
-      overlayFeed.textContent = entry + overlayFeed.textContent;
-      heroSuggestionPanel.textContent = answer + "\n" + heroSuggestionPanel.textContent;
+    // Open external site if lineup has a sourceUrl (e.g. lineupsvalorant.com)
+    function openLineupSource(mapKey, agentKey) {
+      const entries = getLineupsFor(mapKey, agentKey);
+      if (!entries.length) return;
+      const entry = entries[0];
+      if (entry.sourceUrl) {
+        window.open(entry.sourceUrl, "_blank");
+      }
+    }
+
+    function handlePlayerQuery(rawText, viaMic = false) {
+      const text = rawText.trim();
+      if (!text) return;
+
+      const { agentKey, mapKey } = detectAgentMapFromText(text);
+      let answer = "";
+
+      if (agentKey && mapKey) {
+        const agentName = AGENT_META[agentKey].display;
+        const mapName = t(mapKey);
+        const entries = getLineupsFor(mapKey, agentKey);
+
+        if (entries.length) {
+          const entry = entries[0];
+          if (entry.type === "defensive") {
+            answer =
+              `Showing ${agentName} defensive setup for ${mapName} A site in the tactical overlay. `;
+          } else {
+            answer =
+              `Showing ${agentName} lineup on ${mapName} in the tactical overlay. `;
+            if (entry.sourceUrl) {
+              answer += "Opening the external lineup reference in a new tab.";
+            }
+          }
+
+          showLineupInOverlay(mapKey, agentKey);
+          // open external site only if we have a URL (attack/utility lineups)
+          if (entry.sourceUrl) {
+            openLineupSource(mapKey, agentKey);
+          }
+        } else {
+          answer =
+            `I don't have a stored lineup for ${agentName} on ${mapName} yet. ` +
+            `You can add one in the LINEUPS object in the script.`;
+        }
+      } else {
+        // Generic coaching answer
+        answer =
+          "I’ll treat that as a general coaching question. Focus on planning your first 15 seconds of the round: " +
+          "what space you’ll take, which utility you’ll use, and how you’ll fall back if it fails.";
+      }
+
+      speak(answer);
+      logQA(text, answer);
+      if (viaMic) askStatus.textContent = "Heard: " + text;
     }
 
     askTextBtn.addEventListener("click", () => {
-      const q = askTextInput.value.trim();
-      if (!q) return;
-      const ans = generateAnswerForQuestion(q);
-      addQAEntry(q, ans);
-      speak(ans);
+      const text = askTextInput.value;
       askTextInput.value = "";
+      handlePlayerQuery(text, false);
     });
 
-    const SpeechRecognition =
-      window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    askTextInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        askTextBtn.click();
+      }
+    });
 
+    // Simple speech recognition using webkitSpeechRecognition if available
     askMicBtn.addEventListener("click", () => {
-      if (!SpeechRecognition) {
-        askStatus.textContent =
-          "Speech recognition is not supported in this browser. Use text input instead.";
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        alert("Speech recognition is not supported in this browser.");
         return;
       }
-      const rec = new SpeechRecognition();
+      const rec = new SR();
       rec.lang = "en-US";
       rec.interimResults = false;
       rec.maxAlternatives = 1;
 
-      askStatus.textContent = "Listening... ask your question.";
-      rec.start();
-
-      rec.onresult = event => {
-        const q = event.results[0][0].transcript;
-        askStatus.textContent = `Heard: "${q}"`;
-        const ans = generateAnswerForQuestion(q);
-        addQAEntry(q, ans);
-        speak(ans);
+      rec.onstart = () => {
+        askStatus.textContent = "Listening... speak your question.";
       };
-
       rec.onerror = () => {
-        askStatus.textContent = "Voice recognition error. Try again or use text input.";
+        askStatus.textContent = "Voice recognition error or cancelled.";
       };
-
+      rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        handlePlayerQuery(transcript, true);
+      };
       rec.onend = () => {
         if (askStatus.textContent.startsWith("Listening")) {
-          askStatus.textContent =
-            "Stopped listening. Click 'Ask via Microphone' to try again.";
+          askStatus.textContent = "Stopped listening.";
         }
       };
+
+      rec.start();
     });
 
-    // ---------- CLIP UPLOAD & ANALYSIS ----------
-    const clipFileInput = document.getElementById("clipFile");
-    const clipUrlInput = document.getElementById("clipUrl");
-    const analyzeClipBtn = document.getElementById("analyzeClipBtn");
-    const clipStatus = document.getElementById("clipStatus");
+    // ----------------- CLIP UPLOAD -----------------
+    const clipFile = document.getElementById("clipFile");
+    const clipUrl = document.getElementById("clipUrl");
     const clipPreview = document.getElementById("clipPreview");
+    const clipStatus = document.getElementById("clipStatus");
     const clipAnalysis = document.getElementById("clipAnalysis");
+    const analyzeClipBtn = document.getElementById("analyzeClipBtn");
+
+    clipFile.addEventListener("change", () => {
+      const file = clipFile.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      clipPreview.src = url;
+      clipStatus.textContent = "Loaded local clip: " + file.name;
+    });
 
     analyzeClipBtn.addEventListener("click", () => {
-      const file = clipFileInput.files[0];
-      const url = clipUrlInput.value.trim();
-
-      if (!file && !url) {
-        clipStatus.textContent = "Please select a file or paste a VOD link to analyze.";
+      const hasFile = !!clipFile.files[0];
+      const url = clipUrl.value.trim();
+      if (!hasFile && !url) {
+        clipStatus.textContent = "Please provide a file or a VOD link.";
         return;
       }
-
-      if (file) {
-        const blobUrl = URL.createObjectURL(file);
-        clipPreview.src = blobUrl;
-        clipStatus.textContent = "Analyzing local clip with simulated AI model...";
-        generateClipAnalysis({ source: "file", name: file.name });
-      } else if (url) {
-        clipPreview.removeAttribute("src");
-        clipPreview.load();
-        clipStatus.textContent = "Analyzing external VOD link with simulated AI model...";
-        generateClipAnalysis({ source: "url", url });
-      }
+      clipStatus.textContent = "Analyzing clip… (simulated)";
+      setTimeout(() => {
+        const summary =
+          "Clip Review:\n" +
+          "• 0:14 – You swing into two angles at once from A Main. Next time, clear close first or wait " +
+          "for your initiator's utility.\n" +
+          "• 0:31 – You dry-peek Operator without any info. Consider using a jiggle, drone, or flash.\n" +
+          "• 0:46 – You get a clean entry but don't communicate the position you cleared. Call it, then " +
+          "hold the swing for the trade.\n\n" +
+          "Training Tasks:\n" +
+          "• Run 10 minutes of deathmatch focusing on clearing one angle at a time.\n" +
+          "• In customs, walk through your common exec paths and count how many angles you expose at once.\n" +
+          "• Practice calling every position you clear in ranked, even if no one is there.";
+        clipAnalysis.textContent = summary;
+        lastSessionSummary = "Session (from clip):\n\n" + summary;
+        document.getElementById("sessionSummary").textContent = lastSessionSummary;
+        clipStatus.textContent = "Clip analysis complete.";
+      }, 1000);
     });
 
-    function generateClipAnalysis(info) {
-      const now = new Date();
-      const header = `[Clip Analysis • ${now.toLocaleString()}]\n`;
-      const origin =
-        info.source === "file"
-          ? `Source: Local file — ${info.name}`
-          : `Source: External VOD — ${info.url}`;
-      const analysis = `
-${header}${origin}
-
-1. General Observations
-- Your crosshair is often ready for contact, but there are moments where it drops while rotating.
-- You tend to commit to duels even after losing the advantage (HP or position).
-- Utility is sometimes used reactively instead of to create space before fights.
-
-2. Timestamped Mistakes (Example)
-- 00:18 — You re-peek mid after using utility with no trade setup. Safer line would be a one-and-done angle with a teammate ready to swing.
-- 00:42 — Spike tap is not followed by a swing with a teammate; this makes your fake less threatening.
-- 01:06 — You dry clear an angle that your initiator could have scanned. Call for information tools first.
-
-3. Strategic Improvements
-- Play closer to cover when fighting Operators, and use shoulder peeks to bait shots.
-- Decide on a win condition each round (space, ult, pick, or time) and check if your actions match that plan.
-- Tighten spacing with teammates so trades are guaranteed when you take first contact.
-
-4. Recommended Training Tasks
-- Custom game: practice clearing common angles on this map while keeping crosshair at head height 100% of the time.
-- Deathmatch: 10 minutes focusing only on wide-swinging with pre-aim at expected enemy heads.
-- VOD habit: after each ranked game, pick 3 rounds where you died first and label why (greed, timing, utility, positioning).
-
-5. Next Review Target
-- Focus upcoming analyses on early round decision-making and mid-round rotations, since most mistakes in this clip happened before the last 20 seconds of the round.
-`;
-      clipAnalysis.textContent = analysis.trim();
-      lastSessionSummary = analysis.trim();
-      document.getElementById("sessionSummary").textContent = lastSessionSummary;
-    }
-
-    // ---------- FULL GAME RECORDING & ANALYSIS ----------
+    // ----------------- FULL GAME RECORDING -----------------
     const startRecordBtn = document.getElementById("startRecordBtn");
     const stopRecordBtn = document.getElementById("stopRecordBtn");
     const recordStatusText = document.getElementById("recordStatusText");
@@ -1755,285 +1778,253 @@ ${header}${origin}
     const recordAnalysis = document.getElementById("recordAnalysis");
     const recordReviewVideo = document.getElementById("recordReviewVideo");
 
-    startRecordBtn.addEventListener("click", async () => {
+    async function startRecording() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
         alert("Screen recording is not supported in this browser.");
         return;
       }
       try {
-        const screen = await navigator.mediaDevices.getDisplayMedia({
+        recordStream = await navigator.mediaDevices.getDisplayMedia({
           video: { frameRate: 30 },
-          audio: true, // capture system audio if allowed
-        });
-        const mic = await navigator.mediaDevices.getUserMedia({
           audio: true,
         });
-        recordStream = screen;
-        micStream = mic;
-
-        const combined = new MediaStream();
-        screen.getVideoTracks().forEach(t => combined.addTrack(t));
-        if (screen.getAudioTracks().length > 0) {
-          screen.getAudioTracks().forEach(t => combined.addTrack(t));
+        // mic as separate track
+        try {
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } catch (e) {
+          console.warn("Mic capture failed, continuing with display audio only.", e);
         }
-        mic.getAudioTracks().forEach(t => combined.addTrack(t));
-        combinedRecordStream = combined;
 
+        const tracks = [
+          ...recordStream.getVideoTracks(),
+          ...recordStream.getAudioTracks(),
+        ];
+        if (micStream) {
+          tracks.push(...micStream.getAudioTracks());
+        }
+        combinedRecordStream = new MediaStream(tracks);
         recordedChunks = [];
-        mediaRecorder = new MediaRecorder(combinedRecordStream, { mimeType: "video/webm;codecs=vp9" });
-
-        mediaRecorder.ondataavailable = event => {
-          if (event.data.size > 0) recordedChunks.push(event.data);
+        mediaRecorder = new MediaRecorder(combinedRecordStream);
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) recordedChunks.push(e.data);
         };
-
         mediaRecorder.onstop = () => {
-          if (recordStream) recordStream.getTracks().forEach(t => t.stop());
-          if (micStream) micStream.getTracks().forEach(t => t.stop());
-
           const blob = new Blob(recordedChunks, { type: "video/webm" });
           const url = URL.createObjectURL(blob);
-          const sizeMB = (blob.size / (1024 * 1024)).toFixed(1);
-          const link = document.createElement("a");
-          link.href = url;
-          link.download = "valorant-session.webm";
-          link.textContent = "Download recorded session (" + sizeMB + " MB)";
-          link.style.textDecoration = "underline";
-          link.style.cursor = "pointer";
-
-          recordSummary.innerHTML = "";
-          recordSummary.appendChild(link);
-
           recordReviewVideo.src = url;
-          recordReviewVideo.load();
+          recordSummary.innerHTML =
+            `Recorded match duration: ~${Math.round(blob.size / (1024 * 1024))} MB (approx).\n` +
+            `Use “Save video as…” in the player menu to store locally.`;
 
-          recordStatusText.textContent =
-            "Status: Recording finished. Simulating end-of-game analysis…";
+          const reviewText =
+            "End-of-Game Review (simulated):\n\n" +
+            "Overall:\n" +
+            "• Strong mid-round trading, but inconsistent pistol rounds and closing rounds.\n\n" +
+            "Key Mistakes:\n" +
+            "• Round 4 (1:02) – You push through your own smoke with no flash. Wait for info or " +
+            "commit utility before swinging.\n" +
+            "• Round 9 (3:45) – Team has 4 rifles vs 2 Spectres and you force a low-odds retake. " +
+            "Consider saving when utility and spacing are poor.\n" +
+            "• Round 11 (4:21) – You dry clear a close corner after throwing info utility. " +
+            "You should pair that info with a swing from a teammate.\n\n" +
+            "Next Steps:\n" +
+            "• Run customs focusing on your default positions on defense for each map.\n" +
+            "• Play 10 rounds in the range where you announce every decision out loud (why you peek, " +
+            "why you rotate, why you save).\n" +
+            "• In your next 3 ranked games, track how many pistol rounds you win and what your first " +
+            "duel decisions were each time.";
+          recordAnalysis.textContent = reviewText;
+          lastSessionSummary = "Session (from full match):\n\n" + reviewText;
+          document.getElementById("sessionSummary").textContent = lastSessionSummary;
 
-          generateEndOfGameReview(blob);
+          if (recordStream) recordStream.getTracks().forEach((t) => t.stop());
+          if (micStream) micStream.getTracks().forEach((t) => t.stop());
+          recordStream = micStream = combinedRecordStream = null;
         };
 
         mediaRecorder.start();
-        recordStatusText.textContent =
-          "Status: Recording in progress. Play your ranked game, then stop when done.";
         startRecordBtn.disabled = true;
         stopRecordBtn.disabled = false;
-        showOverlay("Recording Session");
-
-        screen.getVideoTracks()[0].addEventListener("ended", () => {
-          if (mediaRecorder && mediaRecorder.state === "recording") {
-            mediaRecorder.stop();
-            startRecordBtn.disabled = false;
-            stopRecordBtn.disabled = true;
-          }
-        });
-      } catch (err) {
-        console.error(err);
         recordStatusText.textContent =
-          "Status: Screen recording was cancelled or failed.";
+          "Status: Recording. Play your full match, then stop when finished.";
+        showOverlay("Recording");
+        overlayFeed.textContent =
+          "Recording active. The AI will later attach comments to specific timestamps in this VOD.\n" +
+          overlayFeed.textContent;
+
+        recordStream.getVideoTracks()[0].addEventListener("ended", () => {
+          stopRecording();
+        });
+      } catch (e) {
+        console.error(e);
+        alert("Recording was cancelled or failed.");
       }
-    });
-
-    stopRecordBtn.addEventListener("click", () => {
-      if (mediaRecorder && mediaRecorder.state === "recording") {
-        mediaRecorder.stop();
-        startRecordBtn.disabled = false;
-        stopRecordBtn.disabled = true;
-      }
-    });
-
-    function generateEndOfGameReview(blob) {
-      const approxMinutes = Math.max(1, Math.round(blob.size / (1024 * 1024 * 5)));
-      const now = new Date();
-      const review = `
-[Full Game Review • ${now.toLocaleString()}]
-
-1. General Performance Summary
-- Approximate match length: ~${approxMinutes} segments (estimation based on file size).
-- You show consistent impact in early rounds but occasionally lose value in mid-round rotations.
-- When playing advantage (5v4, spike down, or site control), you sometimes overpeek instead of forcing the enemy to make the next move.
-
-2. Key Mistakes (linked to VOD)
-- 03:12 — Defense on A: you swing alone into two angles while your teammate is still rotating from B. Re-watch this moment in the VOD above and notice how a half-second delay would create a clean trade.
-- 08:47 — Attack mid-round: spike is planted on B, but you keep fighting mid alone. In the VOD, pause here and ask: “What is my win condition?” The best play is to fall back and play crossfires on site.
-- 14:05 — Eco round: you buy a rifle while two teammates have pistols only. Watch your comms and see how the team never decides on a clear low-investment plan.
-
-3. Agent-Specific Feedback
-- Pre-round: decide your role each round (space-taker, anchor, info, or trade) and align your utility with that role.
-- Ult usage: there are rounds where you hold ult too long. Turn ults into round wins rather than saving them for “perfect” scenarios.
-- Utility sequencing: consider how your abilities chain with allies; e.g., initiate with info, then smokes or stuns, then your entry.
-
-4. Map-Specific Advice
-- Attack: default more in early rounds to understand defender patterns before committing to fast hits.
-- Defense: establish early round protocols — who contests space, who falls back, and where you will fight for retake.
-- Mid control: several rounds are lost because mid is given for free. Either concede fully and play retake, or contest mid with paired utility.
-
-5. Aim, Movement, and Decision-Making
-- Aim: crosshair placement is generally solid in holds, but it drops during rotations and while clearing off-angles. Re-watch 05:22 and 11:09 where you die with your crosshair too low.
-- Movement: there are frequent wide swings that overexpose you. See 06:41 in the VOD; your swing shows you to three angles at once.
-- Decision-making: in man-advantage scenarios, your team takes unnecessary duels instead of forcing the spike tap or waiting for information.
-
-6. Economy Review
-- A few inconsistent buys (e.g., light armor + rifle on hard eco rounds) create awkward team economies.
-- Try to align buys with the team: full buy / half buy / full save. Communicate when you are planning a low-investment round.
-
-7. Concrete Improvement Methods
-- Create a “ruleset” for yourself:
-  • Never re-peek the same angle alone after being tagged.
-  • In 5v4 advantage, avoid peeking untradeable fights.
-  • In post-plant, always ask: “Where can I play that forces them to expose themselves first?”
-- Drill: play 10–15 minutes of Deathmatch focusing only on counter-strafing and stopping before shots.
-- Drill: VOD review the timestamps listed above, pausing before each death to decide what you should have done instead.
-
-8. Suggested Practice Routine
-- Aim: 15–20 minutes daily of tracking + click-timing before ranked.
-- Utility: custom games to practice 2–3 lineups or setups per map for your main agent.
-- VOD habit: one match per day, skim through all opening duels and label why each was won or lost.
-
-Summary:
-Use the timestamps above with the match VOD player to rehearse better decisions. The goal is to convert these specific mistakes into automatic, corrected habits over your next 10–20 games.
-`;
-      recordAnalysis.textContent = review.trim();
-      overlayFeed.textContent = review.trim() + "\n\n" + overlayFeed.textContent;
-      lastSessionSummary = review.trim();
-      document.getElementById("sessionSummary").textContent = lastSessionSummary;
-      recordStatusText.textContent =
-        "Status: Analysis complete. A session summary has been generated below.";
     }
 
-    // ---------- REVIEW PREFERENCES ----------
-    const reviewFocusSelect = document.getElementById("reviewFocus");
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+      }
+      startRecordBtn.disabled = false;
+      stopRecordBtn.disabled = true;
+      recordStatusText.textContent = "Status: Not recording.";
+    }
+
+    startRecordBtn.addEventListener("click", startRecording);
+    stopRecordBtn.addEventListener("click", stopRecording);
+
+    // ----------------- GAME REVIEW PREFERENCES -----------------
+    const reviewFocus = document.getElementById("reviewFocus");
     const reviewNotes = document.getElementById("reviewNotes");
     const updateReviewPrefsBtn = document.getElementById("updateReviewPrefsBtn");
     const reviewPrefStatus = document.getElementById("reviewPrefStatus");
 
     function loadReviewPrefs() {
       try {
-        const data = JSON.parse(localStorage.getItem(REVIEW_PREF_KEY));
-        if (data) {
-          if (data.focus) reviewFocusSelect.value = data.focus;
-          if (data.notes) reviewNotes.value = data.notes;
-          reviewPrefStatus.textContent =
-            "Loaded stored preference from your browser.";
-        }
+        const stored = localStorage.getItem(REVIEW_PREF_KEY);
+        if (!stored) return;
+        const obj = JSON.parse(stored);
+        if (obj.focus) reviewFocus.value = obj.focus;
+        if (obj.notes) reviewNotes.value = obj.notes;
       } catch (e) {
-        console.error(e);
+        console.warn("Failed to load review prefs", e);
       }
     }
 
+    loadReviewPrefs();
+
     updateReviewPrefsBtn.addEventListener("click", () => {
-      const data = {
-        focus: reviewFocusSelect.value,
+      const obj = {
+        focus: reviewFocus.value,
         notes: reviewNotes.value.trim(),
       };
-      localStorage.setItem(REVIEW_PREF_KEY, JSON.stringify(data));
-      reviewPrefStatus.textContent =
-        "Preference saved locally. Include these values when calling your backend/model.";
+      localStorage.setItem(REVIEW_PREF_KEY, JSON.stringify(obj));
+      reviewPrefStatus.textContent = "Preference saved locally for this browser.";
     });
 
-    // ---------- TRAINING PLAN ----------
+    // ----------------- TRAINING PLAN -----------------
     const currentRank = document.getElementById("currentRank");
-    const roleSelect = document.getElementById("role");
+    const role = document.getElementById("role");
     const hoursPerDay = document.getElementById("hoursPerDay");
     const generatePlanBtn = document.getElementById("generatePlanBtn");
     const trainingPlanOutput = document.getElementById("trainingPlanOutput");
 
-    function generateTrainingPlanText(rank, role, hours) {
-      const hoursText = `${hours.toFixed(1)}h/day`;
-      let focusLine = "";
-      if (rank === "iron" || rank === "silver") {
-        focusLine =
-          "- Priority: fundamentals — crosshair placement, movement, and simple site execs.\n";
-      } else if (rank === "plat") {
-        focusLine =
-          "- Priority: mid-round rotations, spacing, and structured utility usage.\n";
-      } else {
-        focusLine =
-          "- Priority: macro structure, protocol-based play, and minimizing unforced errors.\n";
-      }
+    generatePlanBtn.addEventListener("click", () => {
+      const r = currentRank.value;
+      const rl = role.value;
+      const hrs = parseFloat(hoursPerDay.value || "1.5");
+      const minutes = Math.round(hrs * 60);
+
+      let aim = Math.round(minutes * 0.35);
+      let vod = Math.round(minutes * 0.25);
+      let util = Math.round(minutes * 0.2);
+      let ranked = minutes - aim - vod - util;
 
       let roleFocus = "";
-      if (role === "duelist") {
+      if (rl === "duelist") {
         roleFocus =
-          "• Duelist: focus on entry pathing, spacing from your team, and turning space into concrete advantages (spike plants, picks, or map control).\n";
-      } else if (role === "controller") {
+          "Prioritise entry timings, trading patterns, and when to slow down after a first pick.\n";
+      } else if (rl === "controller") {
         roleFocus =
-          "• Controller: refine smoke timings, denial of key sightlines, and post-plant lineups.\n";
-      } else if (role === "initiator") {
+          "Emphasise smoke timing, denying key choke points, and pivoting your utility between sites.\n";
+      } else if (rl === "initiator") {
         roleFocus =
-          "• Initiator: study optimal recon routes and pair your info with immediate team action.\n";
-      } else if (role === "sentinel") {
+          "Refine info utility paths, pairing scans/flashes with teammates, and converting info into map control.\n";
+      } else if (rl === "sentinel") {
         roleFocus =
-          "• Sentinel: build consistent setups that stall pushes and provide flank security.\n";
+          "Work on defensive setups, trap rotations, and how you support the team on retakes.\n";
       } else {
         roleFocus =
-          "• Flex: maintain a small pool of 3–4 agents, each with reliable setups on 2 maps.\n";
+          "Stay flexible between roles. Focus on communication, basic utility usage, and crosshair fundamentals.\n";
       }
 
-      return `
-[Personal Training Plan • ${hoursText}]
+      let rankNote = "";
+      if (r === "iron" || r === "silver") {
+        rankNote =
+          "At this level, consistency in crosshair placement, trading, and basic utility is worth more than " +
+          "fancy lineups.";
+      } else if (r === "plat") {
+        rankNote =
+          "Here, mid-round decisions and utility layering matter most. Start tracking your bad habits between rounds.";
+      } else if (r === "asc") {
+        rankNote =
+          "You should already have solid mechanics. Focus on macro: space control, rotations, and punishing enemy patterns.";
+      } else {
+        rankNote =
+          "At the top ranks, refine small edges: jiggle timings, counter-stratting common defaults, and comms discipline.";
+      }
 
-1. Focus Overview
-${focusLine}${roleFocus}
+      const plan =
+        `Estimated daily time: ${hrs.toFixed(1)} hours\n\n` +
+        `Breakdown:\n` +
+        `• ${aim} min – Aim training (Kovaaks/Aim Lab + VALORANT range, specific spray patterns)\n` +
+        `• ${vod} min – VOD review of your last match with notes on 3 recurring mistakes\n` +
+        `• ${util} min – Utility and lineup practice in custom games, focusing on your main maps\n` +
+        `• ${ranked} min – Focused ranked games, playing with an explicit goal each match\n\n` +
+        `Role focus:\n${roleFocus}\n` +
+        `Rank note:\n${rankNote}\n\n` +
+        `Weekly benchmarks:\n` +
+        `• Log at least 3 full matches into the Progress Dashboard.\n` +
+        `• Add 2 new lineups or defensive setups to your personal library.\n` +
+        `• Identify 1 habit you want to delete (e.g., solo peeking) and track it across your next 5 games.`;
 
-2. Daily Structure (${hoursText})
-- ${Math.max(10, Math.round(hours * 20))} min: Warmup aim (tracking, click-timing, strafing) in your preferred tool or Deathmatch.
-- ${Math.max(10, Math.round(hours * 20))} min: Custom games for utility (lineups, smokes, setups) on 1–2 priority maps.
-- ${Math.max(20, Math.round(hours * 30))} min: Ranked / scrims played with a clear focus for the day (e.g., trading properly, not dying first on defense).
-- ${Math.max(10, Math.round(hours * 20))} min: Fast VOD review of 2–3 key rounds from your last game.
-
-3. Weekly Benchmarks
-- Reduce your first-death rate by ~5% while maintaining or improving first-kill rate.
-- Increase rounds where utility is used before contact rather than after you are already fighting.
-- Log every game’s main mistake theme (e.g., over-rotations, solo peeks, poor post-plant).
-
-4. Specific Tasks
-- After each session, tag 3 rounds where a round win turned into a loss; note the exact decision that flipped the round.
-- Create 1 new setup or exec per week for your main map/agent combo and practice it until it feels automatic.
-- Once per week, review a full match focusing only on mid-round decisions (rotations, re-aggression, re-takes).
-
-5. Review Loop
-- Feed your match logs and summaries back into the AI at the end of the week.
-- Ask the model to re-generate this plan with updated weaknesses and track whether your metrics are trending upward over time.
-`;
-    }
-
-    generatePlanBtn.addEventListener("click", () => {
-      const h = parseFloat(hoursPerDay.value || "1.5");
-      const safeH = isNaN(h) || h <= 0 ? 1.0 : h;
-      const txt = generateTrainingPlanText(currentRank.value, roleSelect.value, safeH);
-      trainingPlanOutput.textContent = txt.trim();
+      trainingPlanOutput.textContent = plan;
     });
 
-    // ---------- LINEUPS SECTION ----------
+    // ----------------- LINEUPS UI -----------------
+    const loadLineupsBtn = document.getElementById("loadLineupsBtn");
     const lineupMapSelect = document.getElementById("lineupMapSelect");
     const lineupAgentSelect = document.getElementById("lineupAgentSelect");
-    const loadLineupsBtn = document.getElementById("loadLineupsBtn");
     const lineupList = document.getElementById("lineupList");
 
     loadLineupsBtn.addEventListener("click", () => {
-      const map = lineupMapSelect.value;
-      const agent = lineupAgentSelect.value;
-      const mapEntry = LINEUPS[map] && LINEUPS[map][agent];
-      if (!mapEntry || mapEntry.length === 0) {
+      const mapKey = lineupMapSelect.value;
+      const agentKey = lineupAgentSelect.value;
+      const entries = getLineupsFor(mapKey, agentKey);
+
+      if (!entries.length) {
         lineupList.textContent =
-          "No lineups currently stored for this map/agent combination. Extend the LINEUPS object in the script to add more.";
+          "No lineups registered yet for this combination. You can extend the LINEUPS object in the script.";
         return;
       }
-      const mapName = map[0].toUpperCase() + map.slice(1);
-      const agentName = agent[0].toUpperCase() + agent.slice(1);
-      let out = `Lineups for ${agentName} on ${mapName}:\n\n`;
-      mapEntry.forEach((l, i) => {
-        out += `${i + 1}. ${l.name} [${l.type}]\n${l.description}\nMedia note: ${l.mediaHint}\n\n`;
+
+      let html = "";
+      entries.forEach((entry, idx) => {
+        const typeLabel =
+          entry.type === "defensive" ? "Defensive Setup" : (entry.type || "Lineup");
+        html += `
+          <div style="margin-bottom:0.9rem;">
+            <strong>${idx + 1}. ${entry.name}</strong><br>
+            <span class="small muted">Type: ${typeLabel}</span><br>
+            <span class="small muted">${entry.description.replace(/\n/g, "<br>")}</span><br>
+            ${
+              entry.imagePath
+                ? `<img src="${entry.imagePath}" alt="Lineup image"
+                    style="margin-top:0.4rem;width:100%;border-radius:0.4rem;max-height:220px;
+                    object-fit:cover;background:#020617;" />`
+                : ""
+            }
+            ${
+              entry.sourceUrl
+                ? `<br><a href="${entry.sourceUrl}" target="_blank" class="tag"
+                    style="margin-top:0.4rem;display:inline-block;">
+                    View full lineup reference
+                   </a>`
+                : ""
+            }
+          </div>
+        `;
       });
-      lineupList.textContent = out.trim();
+
+      lineupList.innerHTML = html;
     });
 
-    // ---------- PROGRESS DASHBOARD ----------
-    const fkInput = document.getElementById("firstKillRate");
-    const fdInput = document.getElementById("firstDeathRate");
-    const utilInput = document.getElementById("utilEff");
-    const tradeInput = document.getElementById("tradePart");
-    const ecoInput = document.getElementById("economyScore");
+    // ----------------- PROGRESS DASHBOARD -----------------
+    const firstKillRate = document.getElementById("firstKillRate");
+    const firstDeathRate = document.getElementById("firstDeathRate");
+    const utilEff = document.getElementById("utilEff");
+    const tradePart = document.getElementById("tradePart");
+    const economyScore = document.getElementById("economyScore");
     const addMatchBtn = document.getElementById("addMatchBtn");
     const resetProgressBtn = document.getElementById("resetProgressBtn");
 
@@ -2043,64 +2034,65 @@ ${focusLine}${roleFocus}
     const avgUtilEl = document.getElementById("avgUtil");
     const avgTradeEl = document.getElementById("avgTrade");
     const avgEcoEl = document.getElementById("avgEco");
-
     const avgFKBar = document.getElementById("avgFKBar");
     const avgFDBar = document.getElementById("avgFDBar");
     const avgUtilBar = document.getElementById("avgUtilBar");
     const avgTradeBar = document.getElementById("avgTradeBar");
     const avgEcoBar = document.getElementById("avgEcoBar");
 
+    let progressData = [];
+
     function loadProgress() {
       try {
-        const data = JSON.parse(localStorage.getItem(PROGRESS_KEY));
-        if (data && Array.isArray(data.matches)) {
-          updateProgressUI(data.matches);
-        }
+        const stored = localStorage.getItem(PROGRESS_KEY);
+        if (!stored) return;
+        progressData = JSON.parse(stored) || [];
       } catch (e) {
-        console.error(e);
+        console.warn("Failed to load progress", e);
       }
+      refreshProgressUI();
     }
 
-    function saveProgress(matches) {
-      localStorage.setItem(PROGRESS_KEY, JSON.stringify({ matches }));
+    function saveProgress() {
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(progressData));
     }
 
-    function updateProgressUI(matches) {
-      const n = matches.length;
+    function refreshProgressUI() {
+      const n = progressData.length;
       matchesLoggedEl.textContent = n;
-      if (n === 0) {
+      if (!n) {
         avgFKEl.textContent = "–";
         avgFDEl.textContent = "–";
         avgUtilEl.textContent = "–";
         avgTradeEl.textContent = "–";
         avgEcoEl.textContent = "–";
-        [avgFKBar, avgFDBar, avgUtilBar, avgTradeBar, avgEcoBar].forEach(bar => {
-          bar.style.width = "0%";
+        [avgFKBar, avgFDBar, avgUtilBar, avgTradeBar, avgEcoBar].forEach((el) => {
+          el.style.width = "0%";
         });
         return;
       }
-      const sum = matches.reduce(
+      const sum = progressData.reduce(
         (acc, m) => {
           acc.fk += m.fk;
           acc.fd += m.fd;
-          acc.util += m.util;
-          acc.trade += m.trade;
-          acc.eco += m.eco;
+          acc.u += m.u;
+          acc.t += m.t;
+          acc.e += m.e;
           return acc;
         },
-        { fk: 0, fd: 0, util: 0, trade: 0, eco: 0 }
+        { fk: 0, fd: 0, u: 0, t: 0, e: 0 }
       );
       const avgFK = sum.fk / n;
       const avgFD = sum.fd / n;
-      const avgUtil = sum.util / n;
-      const avgTrade = sum.trade / n;
-      const avgEco = sum.eco / n;
+      const avgUtil = sum.u / n;
+      const avgTrade = sum.t / n;
+      const avgEco = sum.e / n;
 
-      avgFKEl.textContent = avgFK.toFixed(1) + " %";
-      avgFDEl.textContent = avgFD.toFixed(1) + " %";
-      avgUtilEl.textContent = avgUtil.toFixed(1) + " %";
-      avgTradeEl.textContent = avgTrade.toFixed(1) + " %";
-      avgEcoEl.textContent = avgEco.toFixed(1) + " %";
+      avgFKEl.textContent = avgFK.toFixed(1) + "%";
+      avgFDEl.textContent = avgFD.toFixed(1) + "%";
+      avgUtilEl.textContent = avgUtil.toFixed(1) + "%";
+      avgTradeEl.textContent = avgTrade.toFixed(1) + "%";
+      avgEcoEl.textContent = avgEco.toFixed(1) + "%";
 
       avgFKBar.style.width = Math.min(100, Math.max(0, avgFK)) + "%";
       avgFDBar.style.width = Math.min(100, Math.max(0, avgFD)) + "%";
@@ -2110,36 +2102,27 @@ ${focusLine}${roleFocus}
     }
 
     addMatchBtn.addEventListener("click", () => {
-      const fk = parseFloat(fkInput.value);
-      const fd = parseFloat(fdInput.value);
-      const util = parseFloat(utilInput.value);
-      const trade = parseFloat(tradeInput.value);
-      const eco = parseFloat(ecoInput.value);
-      if ([fk, fd, util, trade, eco].some(v => isNaN(v) || v < 0 || v > 100)) {
-        alert("Please enter valid percentages between 0 and 100 for all metrics.");
-        return;
-      }
-      let matches = [];
-      try {
-        const data = JSON.parse(localStorage.getItem(PROGRESS_KEY));
-        if (data && Array.isArray(data.matches)) matches = data.matches;
-      } catch (e) {
-        console.error(e);
-      }
-      matches.push({ fk, fd, util, trade, eco });
-      saveProgress(matches);
-      updateProgressUI(matches);
-      fkInput.value = fdInput.value = utilInput.value = tradeInput.value = ecoInput.value = "";
+      const fk = parseFloat(firstKillRate.value || "0");
+      const fd = parseFloat(firstDeathRate.value || "0");
+      const u = parseFloat(utilEff.value || "0");
+      const t = parseFloat(tradePart.value || "0");
+      const e = parseFloat(economyScore.value || "0");
+      progressData.push({ fk, fd, u, t, e });
+      saveProgress();
+      refreshProgressUI();
+      firstKillRate.value = firstDeathRate.value = utilEff.value = tradePart.value = economyScore.value = "";
     });
 
     resetProgressBtn.addEventListener("click", () => {
-      if (confirm("Clear all logged match data from this browser?")) {
-        saveProgress([]);
-        updateProgressUI([]);
-      }
+      if (!confirm("Reset all logged progress data?")) return;
+      progressData = [];
+      saveProgress();
+      refreshProgressUI();
     });
 
-    // ---------- CONTACT ----------
+    loadProgress();
+
+    // ----------------- CONTACT LOCAL STORAGE -----------------
     const contactName = document.getElementById("contactName");
     const contactEmail = document.getElementById("contactEmail");
     const contactMsg = document.getElementById("contactMsg");
@@ -2148,34 +2131,28 @@ ${focusLine}${roleFocus}
 
     function loadContact() {
       try {
-        const data = JSON.parse(localStorage.getItem(CONTACT_KEY));
-        if (data) {
-          if (data.name) contactName.value = data.name;
-          if (data.email) contactEmail.value = data.email;
-          if (data.msg) contactMsg.value = data.msg;
-          contactStatus.textContent =
-            "Loaded saved message from your browser. Hook this form to your backend to send it.";
-        }
+        const stored = localStorage.getItem(CONTACT_KEY);
+        if (!stored) return;
+        const obj = JSON.parse(stored);
+        if (obj.name) contactName.value = obj.name;
+        if (obj.email) contactEmail.value = obj.email;
+        if (obj.msg) contactMsg.value = obj.msg;
       } catch (e) {
-        console.error(e);
+        console.warn("Failed to load contact data", e);
       }
     }
 
+    loadContact();
+
     contactBtn.addEventListener("click", () => {
-      const data = {
+      const obj = {
         name: contactName.value.trim(),
         email: contactEmail.value.trim(),
         msg: contactMsg.value.trim(),
       };
-      localStorage.setItem(CONTACT_KEY, JSON.stringify(data));
-      contactStatus.textContent =
-        "Message saved locally. In production, send this payload to your server or ticket system.";
+      localStorage.setItem(CONTACT_KEY, JSON.stringify(obj));
+      contactStatus.textContent = "Saved locally in this browser.";
     });
-
-    // ---------- INITIAL LOAD ----------
-    loadProgress();
-    loadReviewPrefs();
-    loadContact();
   </script>
 </body>
 </html>
